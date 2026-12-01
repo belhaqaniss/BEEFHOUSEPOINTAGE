@@ -1,5 +1,5 @@
 export type DailyDetail={workDate:string;cashierMorning:string;cashierEvening:string;fdcMorning:string;fdcEvening:string;fdcFinal:string;cbAmount:string;cashAmount:string;totalAmount:string};
-export type DailyEntry={kind:"depense"|"offert"|"erreur";label:string;amount:number;note?:string};
+export type DailyEntry={kind:"depense"|"offert"|"erreur";label:string;amount:number;note?:string;service?:'matin'|'soir'|''};
 
 const ascii=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7E]/g,"-");
 const esc=(value:string)=>ascii(value).replace(/([\\()])/g,"\\$1");

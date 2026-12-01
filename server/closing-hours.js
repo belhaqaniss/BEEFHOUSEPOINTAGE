@@ -5,9 +5,9 @@ export function closingLimit(workDate){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(workDate))throw Error('Date de service invalide');
   const day=new Date(`${workDate}T12:00:00Z`);
   if(!Number.isFinite(day.getTime())||day.toISOString().slice(0,10)!==workDate)throw Error('Date de service invalide');
-  const saturday=day.getUTCDay()===6;
+  const weekday=day.getUTCDay(),saturday=weekday===6,halfHour=weekday===5||weekday===0;
   day.setUTCDate(day.getUTCDate()+1);
-  const wall=Date.parse(`${day.toISOString().slice(0,10)}T${saturday?'01':'00'}:00:00Z`);
+  const wall=Date.parse(`${day.toISOString().slice(0,10)}T${saturday?'01':'00'}:${halfHour?'30':'00'}:00Z`);
   let guess=wall;
   for(let i=0;i<3;i++){
     const p=Object.fromEntries(parisParts.formatToParts(new Date(guess)).map(v=>[v.type,v.value]));

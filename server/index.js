@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import {createDailyServices} from './daily-services.js';
 import { canEditBrunch, createBrunchStore } from "./brunch.js";
 import { DatabaseSync } from "node:sqlite";
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
@@ -83,6 +84,7 @@ db.exec("CREATE INDEX IF NOT EXISTS idx_financial_entries_date ON financial_entr
 const financialColumns=db.prepare("PRAGMA table_info(financial_entries)").all();
 if(!financialColumns.some(column=>column.name==="source_detail"))db.exec("ALTER TABLE financial_entries ADD COLUMN source_detail INTEGER NOT NULL DEFAULT 0");
 const scheduleColumns=db.prepare("PRAGMA table_info(schedule_blocks)").all();
+const dailyServices=createDailyServices(db);
 if(!scheduleColumns.some(column=>column.name==="service")){db.exec("ALTER TABLE schedule_blocks ADD COLUMN service TEXT NOT NULL DEFAULT 'matin'");db.exec("UPDATE schedule_blocks SET service=CASE WHEN start_minutes>=1020 THEN 'soir' ELSE 'matin' END");}
 const attendanceColumns=db.prepare("PRAGMA table_info(attendance)").all();
 if(!attendanceColumns.some(column=>column.name==="service")){
@@ -197,6 +199,12 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && (url.searchParams.get("action") || "employees") === "employees") return json(res, 200, employees());
     if (req.method !== "POST") return json(res, 405, { success:false, message:"Méthode refusée" });
     const data = await body(req);
+    if(data.action==='dailyServices'){
+      requireNonResponsableAdmin(req);return json(res,200,{success:true,services:dailyServices.get(String(data.workDate||''))});
+    }
+    if(data.action==='saveDailyService'){
+      const current=requireOperationalAdmin(req);return json(res,200,{success:true,...dailyServices.save(current,data)});
+    }
     if (data.action === "getBrunch" || data.action === "saveBrunch") {
       const admin = requireSuperAdmin(req);
       if (!canEditBrunch(admin)) throw Object.assign(new Error("Accès au brunch refusé"), {status:403});
@@ -411,8 +419,8 @@ const server = createServer(async (req, res) => {
       try {
         db.prepare("INSERT INTO daily_details(work_date,cashier_morning,cashier_evening,fdc_morning,fdc_evening,fdc_final,cb_amount,cash_amount,total_amount,created_by) VALUES(?,?,?,?,?,?,?,?,?,?)").run(workDate,String(data.cashierMorning||""),String(data.cashierEvening||""),String(data.fdcMorning||""),String(data.fdcEvening||""),String(data.fdcFinal||""),String(data.cbAmount||""),String(data.cashAmount||""),String(data.totalAmount||""),current.id);
         db.prepare("DELETE FROM financial_entries WHERE entry_date=? AND source_detail=1").run(workDate);
-        const insert=db.prepare("INSERT INTO financial_entries(entry_date,kind,label,amount_cents,note,source_detail,created_by) VALUES(?,?,?,?,?,1,?)");
-        for(const entry of entries){const label=String(entry.label||"").trim(),amount=Number(entry.amount),kind=["depense","offert","erreur"].includes(entry.kind)?entry.kind:"depense";if(label&&Number.isFinite(amount)&&amount>=0)insert.run(workDate,kind,label,Math.round(amount*100),String(entry.note||"").trim(),current.id);}
+        const insert=db.prepare("INSERT INTO financial_entries(entry_date,kind,label,amount_cents,note,source_detail,created_by,detail_service) VALUES(?,?,?,?,?,1,?,?)");
+        for(const entry of entries){const label=String(entry.label||"").trim(),amount=Number(entry.amount),kind=["depense","offert","erreur"].includes(entry.kind)?entry.kind:"depense";if(label&&Number.isFinite(amount)&&amount>=0)insert.run(workDate,kind,label,Math.round(amount*100),String(entry.note||"").trim(),current.id,['matin','soir'].includes(entry.service)?entry.service:'');}
         db.exec("COMMIT");
       } catch(error){db.exec("ROLLBACK");throw error;}
       return json(res,200,{success:true});
@@ -420,7 +428,7 @@ const server = createServer(async (req, res) => {
     if (data.action === "dailyDetails") {
       requireNonResponsableAdmin(req);const workDate=String(data.workDate||"");
       const detail=db.prepare("SELECT id,work_date AS workDate,cashier_morning AS cashierMorning,cashier_evening AS cashierEvening,fdc_morning AS fdcMorning,fdc_evening AS fdcEvening,fdc_final AS fdcFinal,cb_amount AS cbAmount,cash_amount AS cashAmount,total_amount AS totalAmount,created_at AS createdAt FROM daily_details WHERE work_date=? ORDER BY id DESC LIMIT 1").get(workDate)||null;
-      const entries=db.prepare("SELECT id,kind,label,amount_cents/100.0 AS amount,note FROM financial_entries WHERE entry_date=? AND source_detail=1 ORDER BY kind,id").all(workDate);
+      const entries=db.prepare("SELECT id,kind,label,amount_cents/100.0 AS amount,note,detail_service AS service FROM financial_entries WHERE entry_date=? AND source_detail=1 ORDER BY kind,id").all(workDate);
       return json(res,200,{success:true,detail,entries});
     }
     if (data.action === "orderSplits") {
