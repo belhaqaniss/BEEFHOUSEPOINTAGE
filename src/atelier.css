@@ -1,0 +1,132 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+/* BEEF HOUSE — paper, ink, a single brand accent. Planning colors retain their meaning. */
+:root{--ink:#141413;--muted:#69675f;--line:#dedbd3;--paper:#f8f7f4;--indigo:#d62323;--accent:#ff3131;--surface:#fffefa;--sans:'Poppins','Segoe UI',sans-serif;--serif:var(--sans)}
+/* Keep the same family even in older components with explicit font shorthands. */
+body,body *,body *::before,body *::after{font-family:var(--sans)!important}
+body,button,input,select,textarea{font-family:var(--sans);color:var(--ink)}
+body,.employee-page,main:has(.hyper-dashboard){background:var(--paper)}
+button,input,select,textarea{font-size:13px}
+button{transition:background-color .15s,border-color .15s,color .15s}
+button:disabled{cursor:not-allowed}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:none}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:4px;accent-color:var(--accent)}
+button{border-radius:4px}
+header,.employee-header,main:has(.hyper-dashboard)>header{height:88px;padding-inline:max(28px,calc((100vw - 1320px)/2));background:var(--paper);border-bottom:1px solid var(--ink);color:var(--ink)}
+.brand>b,main:has(.hyper-dashboard)>header .brand>b{display:flex;align-items:center;width:auto;height:auto;background:none;box-shadow:none;border-radius:0}
+.brand>b::after,main:has(.hyper-dashboard)>header .brand>b:after{content:'BEEF HOUSE';font:700 23px var(--serif);letter-spacing:-.06em;color:var(--ink)}
+.brand>b::before{content:'';display:inline-block;width:10px;height:24px;background:var(--accent);margin-right:12px;vertical-align:-3px}
+.header-actions{gap:24px}.date{color:var(--muted);font-size:12px}.date i{background:var(--accent);box-shadow:none;border-radius:0}
+.logout,main:has(.hyper-dashboard)>header .logout,.employee-header button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px 14px;font-size:12px}
+.shell{max-width:1376px;padding:30px 28px 80px}.employee-shell{width:min(1200px,calc(100% - 56px));padding-top:36px}
+.hero{display:flex;align-items:baseline;justify-content:space-between;gap:12px;text-align:left;margin:4px 0 12px}.hero label{color:var(--muted);font-size:10px;white-space:nowrap}.hero p{font-size:12px;line-height:1.6}
+.shell>nav,.super-section-nav,.hyper-nav{border:0;border-bottom:1px solid var(--line);background:transparent;box-shadow:none;border-radius:0;padding:0;gap:4px}
+.shell>nav{width:100%;margin:0 0 32px;display:flex;flex-wrap:wrap}
+.shell>nav button,.super-section-nav button,.hyper-nav button{position:relative;min-height:48px;padding:13px 17px;border-radius:0;background:transparent;color:var(--muted);font:500 13px var(--sans);box-shadow:none;border-bottom:3px solid transparent}
+.shell>nav button.active,.super-section-nav button.active,.hyper-nav button.active{border-bottom-color:var(--accent);background:transparent;color:var(--ink);box-shadow:none;font-weight:700}
+.shell>nav button:hover,.super-section-nav button:hover{background:#eeece5;color:var(--ink)}
+.super-section-nav{position:static;display:flex;flex-wrap:wrap;justify-content:flex-start;margin-bottom:8px}
+.super-dashboard{gap:28px}.grid{gap:28px;grid-template-columns:1.08fr .92fr}.admin-single-panel{grid-template-columns:1fr}
+.card,.super-panel,.employee-scan-card,.employee-dashboard-grid article,.daily-service-card,.employee-security-card,.employee-leave-card{border:1px solid var(--line);border-radius:6px;box-shadow:none;background:var(--surface)}
+.cardhead,.panel-title{min-height:88px;padding:24px 26px;background:transparent;border-bottom:1px solid var(--line);gap:18px}
+.cardhead h2,.panel-title h3,.employee-dashboard-grid h2,.daily-service-card h3{font:400 22px/1.35 var(--serif);letter-spacing:-.04em;margin:0 0 7px}
+.cardhead p,.panel-title p{font-size:12px;line-height:1.6;color:var(--muted);max-width:660px}
+.cardhead>span{border-radius:0;border:1px solid var(--line);background:none;color:var(--muted);font:400 17px var(--serif);width:32px;height:36px}
+.cardhead>small{border-radius:3px;background:#eeece5;color:var(--muted)}
+.primary,.login-submit,.employee-primary,.daily-service-card button,.admin-panel form>button,.finance-form>button,.super-employee-form button,.manual-hours-fields>button,.split-top button,.save-split{background:var(--ink);color:#fff;border-radius:4px;box-shadow:none;min-height:46px;font-size:13px}
+.primary:not(:disabled):hover,.login-submit:hover,.employee-primary:not(:disabled):hover,.daily-service-card button:not(:disabled):hover{background:#343430}
+.primary.full{margin-top:28px}
+.search{border:1px solid var(--line);border-radius:4px;background:white;height:52px;margin:22px 24px 15px}.search input{font-size:14px;background:transparent}
+.search:focus-within{border-color:var(--ink);box-shadow:none}.person{border-radius:4px;padding:12px}.person span strong{font-size:14px}.person span small{font-size:12px}
+.person:hover{background:#f0eee7}.person.selected{border-color:#e4b7b2;background:#fff0eb}.person.selected>i{background:var(--ink);border-color:var(--ink)}
+.person>b,.mini-avatar,.account-avatar{border-radius:3px;background:#eae7df;color:var(--ink)}
+.switch{border-radius:4px;background:#eeece6}.switch button{font-size:13px;border-radius:2px}.switch button.active{color:var(--ink);box-shadow:none;background:var(--surface)}
+.time strong{font:400 32px var(--serif);font-variant-numeric:tabular-nums}.caption,.time small{color:var(--muted);font-size:11px}
+.signature{border-radius:4px;border-color:#aaa69b}.signature button{font-size:11px}.privacy{font-size:10px;color:var(--muted)}
+.fields{gap:20px}.fields label,.login-card label,.finance-form label,.daily-service-card label,.report-tools label{font-size:12px;color:var(--muted)}
+.fields input,.finance-form input,.finance-form select,.daily-service-card input,.daily-service-card select{min-height:44px;background:white;font-size:14px;border:1px solid var(--line);border-radius:4px}
+.details h3{font-size:11px;letter-spacing:.13em;color:var(--ink)}.details h3.night{color:var(--ink)}
+.detail-toolbar,.report-tools,.super-export{background:#f0eee7;border-radius:4px;gap:12px}
+.detail-toolbar button,.report-tools button,.monthly-hours-actions button,.super-export button,.pdf-button{min-height:40px;border-radius:4px;background:var(--ink);color:white;font-size:12px;box-shadow:none}
+.monthly-hours-actions{flex-wrap:wrap}.monthly-hours-actions label{font-size:11px!important}.monthly-hours-actions input{font-size:13px!important}
+.monthly-hours-actions button:last-child{background:#eeece5;color:var(--ink)}
+.monthly-hours-summary{background:transparent;grid-template-columns:1fr 1fr 1.35fr;padding:26px;gap:0;border-bottom:1px solid var(--line)}
+.monthly-hours-summary>div,.monthly-hours-summary>div:nth-child(2){background:transparent;border:0;border-radius:0;padding:8px 24px;border-right:1px solid var(--line)}
+.monthly-hours-summary>div:first-child{padding-left:0}.monthly-hours-summary>div.grand{background:var(--ink);border:0;padding:18px 24px;margin:-8px 0 -8px 24px}
+.monthly-hours-summary span{font-size:12px;color:var(--muted)}.monthly-hours-summary strong{font:400 30px var(--serif);letter-spacing:-.05em;color:var(--ink)}
+.monthly-hours-summary>div.grand span{color:#d8d5cd}.monthly-hours-summary>div.grand strong{color:var(--surface)}.monthly-hours-summary small{font-size:11px;margin-top:18px;color:var(--muted)}
+.stat-card,.hyper-stats article{border-radius:4px;box-shadow:none;border:0;border-top:2px solid var(--ink);background:transparent;padding:20px 0}
+.stat-card strong,.hyper-stats strong{font:400 34px var(--serif);color:var(--ink)}.stat-card span{font-size:12px}.stat-card>b{background:none!important;color:var(--muted)!important;border-radius:0}
+.super-stats{gap:28px}.super-hero,.hyper-heading{border-radius:4px;box-shadow:none;background:var(--ink);border:0}.hyper-heading:before,.hyper-heading:after,.hyper-stats article:after{display:none}
+.hyper-heading h2{font-family:var(--serif)}.hyper-heading small{color:#ddd9ce}.hyper-dashboard{padding:0}.hyper-dashboard>.super-dashboard{background:transparent;border:0;padding:0;border-radius:0}
+.hours-groups{padding:24px;gap:24px}.hours-group,.hours-group.cuisine{border:1px solid var(--line);border-radius:4px}.hours-group-heading,.hours-group.cuisine .hours-group-heading{background:#eeece5;border-color:var(--line);padding:16px}
+.hours-group-heading span,.hours-group.cuisine .hours-group-heading span{background:none;color:var(--ink);border-radius:0}.hours-group-heading strong{font-size:13px}.hours-group-heading small{font-size:11px}.hours-group-heading>b{color:var(--ink)}
+.hours-department-tabs,.planning-group-tabs{border-radius:4px;background:transparent;border-color:var(--line)}.hours-department-tabs button,.planning-group-tabs button{border-radius:3px;color:var(--muted);font-size:12px}
+.hours-department-tabs button.active,.hours-department-tabs button.active.cuisine,.planning-group-tabs button.active{background:#eeece5;color:var(--ink);border-color:#aaa69b;box-shadow:none}
+.report-table table,.super-table-wrap table,.monthly-hours-table table,.tips-table table{font-size:12px;font-variant-numeric:tabular-nums}
+.report-table th,.super-table-wrap th,.monthly-hours-table th,.tips-table th{background:#eeece5;color:#514f48;font-size:11px;font-weight:600;letter-spacing:.035em;padding:13px 16px}
+.report-table td,.super-table-wrap td,.monthly-hours-table td{padding:14px 16px;border-color:var(--line)}
+.monthly-hours-table td:nth-last-child(3),.monthly-hours-table td:nth-last-child(2){background:transparent}.monthly-hours-table td:last-child strong{font-size:13px;color:var(--ink)}
+.monthly-hours-table td small,.super-table-wrap td small{font-size:10px;color:var(--muted)}
+.report-table tbody tr:hover,.super-table-wrap tbody tr:hover,.monthly-hours-table tbody tr:hover{background:#f3f0e9}
+.activity-row strong,.account-list strong,.finance-row strong{font-size:13px}.activity-row small,.activity-row time,.account-list small,.finance-row small{font-size:11px;color:var(--muted)}
+.activity-row,.finance-row{padding-block:15px}.activity-icon{border-radius:3px}.finance-content{grid-template-columns:1.45fr 1fr}
+.finance-totals{gap:0}.finance-totals>div{background:transparent;border-radius:0;border-right:1px solid var(--line);padding:15px}.finance-totals span{font-size:11px}.finance-totals strong{font:400 23px var(--serif)}
+.finance-totals>div.error-total strong{color:var(--ink)}.finance-history h4,.finance-form h4{font-size:14px}.finance-kind{border-radius:3px}
+.planning-week-banner{background:#eeece5;border-color:var(--line);padding:24px;flex-wrap:wrap}.planning-week-banner strong{font:400 27px var(--serif);color:var(--ink);letter-spacing:-.04em}.planning-week-banner small{color:var(--muted);font-size:11px}
+.daily-service-card,.daily-service-card.soir{border-top:3px solid var(--ink);padding:26px}.daily-service-card.soir{border-top-color:var(--accent)}.service-actions button:last-child{background:#eeece5;color:var(--ink)}
+.details .daily-service-card h3{display:block;font:400 22px/1.35 var(--serif);letter-spacing:-.04em;color:var(--ink)}.details .daily-service-card h3:after{display:none}
+.daily-services-area>p{color:var(--muted)}.daily-services-grid{gap:28px}.service-entry-list li{font-size:12px}
+.employee-header b{font:700 21px var(--serif);color:var(--ink);letter-spacing:-.05em}.employee-header span{color:var(--muted)}
+.employee-welcome h1{font:400 32px var(--serif);letter-spacing:-.05em}.employee-welcome p{font-size:12px;color:var(--muted)}.employee-welcome small{color:var(--muted)}
+.employee-hours-total{border:0;border-top:3px solid var(--accent);border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;padding:26px 0;gap:22px}
+.employee-hours-value strong{font:400 42px var(--serif);color:var(--ink)}.employee-hours-value small{color:var(--muted)}.employee-hours-value p{font-size:12px}.employee-hours-icon{background:transparent;color:var(--muted);border-radius:0}
+.employee-month-arrow,.employee-hours-pdf{border-radius:4px;background:#eeece5;color:var(--ink);box-shadow:none}.employee-dashboard-grid{grid-template-columns:1.15fr .85fr;gap:28px}
+.employee-history b,.employee-schedule strong{font-size:13px}.employee-history small,.employee-schedule span{font-size:12px}.employee-schedule b{color:var(--ink);background:#eeece5;border-radius:3px}
+.employee-scan-card h2{font:400 25px var(--serif)}.employee-scan-card>p{font-size:13px}.employee-dashboard-grid article{padding:26px}
+.attendance-qr-card{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);min-height:530px;padding:48px;gap:50px;border:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:transparent;border-radius:0}
+.attendance-qr-card h2{font:400 clamp(30px,3vw,44px)/1.2 var(--serif);letter-spacing:-.055em;max-width:380px;margin:20px 0}.attendance-qr-card p{font-size:14px;line-height:1.8;max-width:350px}.attendance-qr-card>div:first-child>small{font-size:11px;color:var(--muted)}
+.qr-visual img,.qr-placeholder{width:min(100%,480px)!important;height:auto!important;aspect-ratio:1;border:1px solid var(--line);border-radius:4px;background:white;padding:22px;box-shadow:none}.qr-visual strong{font-size:12px;color:var(--muted);margin-top:8px}.qr-security{display:grid;gap:12px;margin-top:32px}.qr-security span{padding:0;background:none;color:var(--muted);font-size:12px;border-radius:0}
+.split-totals span{border-radius:3px;background:#eeece5}.split-totals b{font-family:var(--serif);color:var(--ink)}.menu-grid button{border-radius:4px;background:var(--surface)}.menu-grid b{font-size:13px}.menu-grid small,.menu-grid span{font-size:11px}.people-panel article{border-radius:4px}
+.message,.employee-success,.employee-error,.super-alert{border-radius:4px;font-size:13px}.empty,.super-empty,.super-loading,.emptylog p{font-size:13px;color:var(--muted)}
+.employee-leave-heading h2,.employee-security-heading h2,.tips-head h2,.tips-list-title h2{font:400 23px/1.35 var(--serif);letter-spacing:-.04em}
+.employee-leave-heading p,.employee-security-heading p,.employee-leave-empty{font-size:12px;color:var(--muted)}.employee-leave-heading small,.employee-security-heading small{font-size:10px;color:var(--muted)}
+.employee-leave-card form label,.employee-security-card form label,.customer-feedback-form-card label{font-size:12px;color:var(--muted)}
+.employee-leave-card input,.employee-leave-card textarea,.customer-feedback-form-card input,.customer-feedback-form-card textarea{font-size:14px;border-color:var(--line);border-radius:4px}
+.employee-security-heading>button,.employee-camera-button,.tips-inputs button{border-radius:4px;background:var(--ink);color:#fff;box-shadow:none;font-size:12px}
+.employee-hours-note{color:var(--muted);font-size:12px}.employee-leave-list h3{font-size:14px}.employee-leave-row strong{font-size:12px}.employee-leave-row small{font-size:11px}
+.customer-feedback-list p,.super-feedback-list p{font-size:13px;color:var(--ink)}.customer-feedback-list small,.super-feedback-list small{font-size:11px;color:var(--muted)}.super-feedback-list article{border-radius:4px;background:var(--surface)}
+.kitchen-rule{border-radius:3px;background:#eeece5;color:var(--ink)}.tip-shift{border-radius:3px}.tips-list-title>strong{font:400 27px var(--serif);color:var(--ink)}
+.super-employee-form input,.employee-edit-form input,.employee-edit-form select{font-size:13px;border-radius:4px;min-height:42px}.super-employee-form button,.employee-edit-form button,.edit-employee-button,.delete-employee-button{font-size:11px;border-radius:4px;min-height:36px}.employees-panel code{font:12px var(--sans);background:#eeece5;color:var(--ink);border-radius:3px}
+.stat-card.clickable:hover,.stat-card.clickable:focus-visible{transform:none;box-shadow:none;border-color:var(--accent);outline:2px solid var(--ink);outline-offset:4px}
+footer{background:var(--paper);border-top:1px solid var(--ink);min-height:80px;padding-inline:max(28px,calc((100vw - 1320px)/2));font-size:11px;color:var(--muted)}footer>b{font:700 14px var(--serif);color:var(--ink)}footer small i{background:var(--ink)}
+
+/* A quiet, offset entry page rather than a centered marketing hero. */
+.login-page{position:relative;display:grid;grid-template-columns:1fr minmax(360px,480px);gap:80px;align-items:center;place-items:initial;min-height:100dvh;padding:80px max(40px,calc((100vw - 1120px)/2));background:var(--paper)}
+.login-page::before{content:'BEEF\A HOUSE.';white-space:pre;font:700 clamp(64px,8.5vw,120px)/.95 var(--serif);letter-spacing:-.08em;align-self:center;border-top:8px solid var(--accent);padding-top:40px;color:var(--ink)}
+.login-card{width:100%;padding:38px 0 38px 46px;border:0;border-left:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent}.login-logo{margin:0 0 40px;text-align:left}.login-logo::after{font:700 17px var(--serif);color:var(--ink);letter-spacing:-.04em}
+.login-title{text-align:left}.login-title small{font-size:11px;color:var(--muted);letter-spacing:.12em}.login-title h1{font:400 38px var(--serif);letter-spacing:-.06em;margin:14px 0}.login-title p{font-size:14px;line-height:1.7;color:var(--muted)}
+.login-card form{margin-top:32px;gap:22px}.login-card input{border-radius:4px;background:var(--surface);min-height:50px;font-size:15px;border-color:var(--line)}.login-submit{padding:15px 18px;font-size:14px}
+.login-logo{display:block}.login-logo::after{display:block}
+.employee-access-link{text-align:left;padding:14px 0;color:var(--ink);font-size:13px;text-decoration:underline;text-underline-offset:5px}.login-help{text-align:left;font-size:11px;color:var(--muted)}
+.employee-login-card{width:min(480px,calc(100% - 40px));margin:7vh auto;padding:36px;border-radius:4px;background:var(--surface);border-top:4px solid var(--accent);box-shadow:none}.employee-login-card h1{font:400 38px var(--serif);letter-spacing:-.05em}.employee-login-card>p{font-size:13px}.employee-login-card label{font-size:12px}.employee-mark{background:var(--ink);border-radius:2px}.employee-login-card>small{color:var(--muted)}
+@media(min-width:1000px){.employee-dashboard-grid article:first-child{border-top:3px solid var(--ink)}}
+@media(max-width:1000px){.shell>nav{gap:0}.shell>nav button{padding-inline:13px}.attendance-qr-card{padding:28px;gap:30px}.finance-content{grid-template-columns:1fr}.login-page{gap:35px;padding-inline:35px}.login-card{padding-left:30px}}
+@media(max-width:700px){
+ header,.employee-header,main:has(.hyper-dashboard)>header{height:68px;padding-inline:18px;background:var(--paper)}.brand>b::after,main:has(.hyper-dashboard)>header .brand>b:after{font-size:19px}.brand>b::before{height:20px;width:7px;margin-right:8px}.date{display:none}.logout{padding:9px 10px;font-size:11px}
+ .shell{padding:20px 14px 50px}.employee-shell{width:calc(100% - 28px);padding-top:26px}.shell>nav,.shell>nav:not(.super-section-nav),.super-section-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:0;padding:0;margin:0 0 24px;scrollbar-width:thin;background:var(--paper);border-radius:0;box-shadow:none;position:static}.shell>nav button,.super-section-nav button{flex:0 0 auto;min-width:0;min-height:48px;font-size:12px;padding:12px 14px}
+ .hero{display:block;margin:4px 7px 16px}.hero p{margin-top:5px}
+ .grid{display:block}.grid>.card+.card{margin-top:22px}.cardhead,.panel-title{padding:20px;min-height:80px}.cardhead h2,.panel-title h3{font-size:20px}.cardhead p,.panel-title p{font-size:12px}.card,.super-panel{border-radius:4px;box-shadow:none}
+ .monthly-hours-summary{padding:20px;grid-template-columns:1fr 1fr;gap:20px}.monthly-hours-summary>div,.monthly-hours-summary>div:nth-child(2){padding:0;border:0}.monthly-hours-summary>div.grand{grid-column:1/-1;margin:0;padding:18px}.monthly-hours-summary strong{font-size:27px}.monthly-hours-summary small{margin:0;grid-column:1/-1}.hours-groups{padding:14px}.monthly-hours-actions button{white-space:normal;font-size:11px}.report-tools{padding:15px}.monthly-hours-actions{gap:8px}
+ .attendance-qr-card{display:grid;grid-template-columns:1fr;min-height:0;padding:26px 6px;gap:26px;text-align:left}.attendance-qr-card h2{font-size:33px;max-width:100%;margin:12px 0}.attendance-qr-card p{font-size:13px;max-width:100%;margin:0}.qr-security{display:flex;gap:14px;margin-top:20px;justify-content:flex-start}.qr-security span{font-size:10px}.qr-visual img,.qr-placeholder{width:min(100%,480px)!important;padding:14px}
+ .employee-dashboard-grid{grid-template-columns:1fr}.employee-welcome h1{font-size:27px}.employee-hours-total{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:14px 10px}.employee-hours-total>.employee-month-arrow{grid-row:1;margin:0}.employee-hours-total>.employee-month-arrow:first-child{grid-column:1}.employee-hours-total>.employee-month-arrow:last-child{grid-column:3}.employee-hours-value{grid-row:1;grid-column:2}.employee-hours-value strong{font-size:34px}.employee-hours-icon{display:none}.employee-hours-pdf{grid-column:1/-1;grid-row:2;margin:0;width:100%;font-size:12px}.employee-dashboard-grid article{padding:20px}.employee-scan-card{padding:22px}
+ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px;min-height:44px}.search input{border:0}.daily-services-grid{gap:22px}.daily-service-card{padding:20px}.fields{gap:16px}.primary{min-height:48px}.split-top,.split-totals,.split-workspace{grid-template-columns:1fr}.super-stats{gap:18px}.stat-card strong{font-size:28px}
+ .login-page{display:block;padding:36px 24px;min-height:100dvh}.login-page::before{display:block;font-size:52px;line-height:.95;border-top-width:5px;padding-top:24px;white-space:normal;max-width:300px;content:'BEEF HOUSE.'}.login-card{padding:32px 0 0;border:0;min-height:0}.login-logo{display:none}.login-title h1{font-size:31px}.login-card label{font-size:12px}.employee-login-card{margin:24px auto;min-height:0;padding:26px 22px;border:1px solid var(--line);border-top:4px solid var(--accent);width:calc(100% - 28px)}
+ footer{padding:20px 18px;min-height:70px}footer>span{display:none}
+}
+/* A deeper brand red keeps white button labels readable at small sizes. */
+:root{--button-red:#d62323;--button-red-hover:#b51919}
+:is(.primary,.login-submit,.employee-primary,.employee-camera-button,.employee-hours-pdf,.logout,.pdf-button,.save-split,.edit-employee-button,.delete-employee-button,.employee-security-heading>button,.employee-header>button,.daily-service-card button,.detail-toolbar button,.report-tools button,.monthly-hours-actions button,.super-export button,.admin-panel form>button,.finance-form>button,.super-employee-form button,.employee-edit-form button,.manual-hours-fields>button,.attendance-edit-row>button,.split-top button,.custom-item button,.tips-inputs button,.entry-builder>button,.team-manager form>button,.team-actions>button,.weekly-cell-editor button,.manual-planning>button,.restaurant-create form>button,.financial-edit-dialog button[type=submit]){background:var(--button-red)!important;color:#fff!important;border-color:var(--button-red)!important;box-shadow:none}
+:is(.primary,.login-submit,.employee-primary,.employee-camera-button,.employee-hours-pdf,.logout,.pdf-button,.save-split,.edit-employee-button,.delete-employee-button,.employee-security-heading>button,.employee-header>button,.daily-service-card button,.detail-toolbar button,.report-tools button,.monthly-hours-actions button,.super-export button,.admin-panel form>button,.finance-form>button,.super-employee-form button,.employee-edit-form button,.manual-hours-fields>button,.attendance-edit-row>button,.split-top button,.custom-item button,.tips-inputs button,.entry-builder>button,.team-manager form>button,.team-actions>button,.weekly-cell-editor button,.manual-planning>button,.restaurant-create form>button,.financial-edit-dialog button[type=submit]):hover:not(:disabled){background:var(--button-red-hover)!important;border-color:var(--button-red-hover)!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
