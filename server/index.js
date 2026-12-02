@@ -247,7 +247,7 @@ const server = createServer(async (req, res) => {
       const history=db.prepare("SELECT type,timestamp,work_date AS workDate,service FROM attendance WHERE employee_id=? ORDER BY timestamp DESC,id DESC LIMIT 20").all(employee.id);
       const endDate=new Date(`${today}T12:00:00Z`);endDate.setUTCDate(endDate.getUTCDate()+7);const schedule=db.prepare("SELECT work_date AS workDate,service,MIN(start_minutes) AS startMinutes,MAX(start_minutes)+30 AS endMinutes FROM schedule_blocks WHERE employee_id=? AND work_date BETWEEN ? AND ? GROUP BY work_date,service ORDER BY work_date,startMinutes").all(employee.id,today,endDate.toISOString().slice(0,10)).map(row=>({...row,closing:Boolean(db.prepare("SELECT id FROM schedule_closings WHERE employee_id=? AND work_date=? AND service=?").get(employee.id,row.workDate,row.service))}));
       const monthEvents=db.prepare("SELECT id,type,timestamp,work_date AS workDate FROM attendance WHERE employee_id=? AND substr(work_date,1,7)=? ORDER BY work_date,timestamp,id").all(employee.id,selectedMonth);
-      const monthlyHours=buildEmployeeMonthReport(monthEvents,selectedMonth,today);
+      const monthlyHours=buildEmployeeMonthReport(monthEvents,selectedMonth,today,employee);
       const accumulatedMinutes=monthlyHours.totalMinutes;
       const leaveRequests=db.prepare("SELECT id,start_date AS startDate,end_date AS endDate,reason,status,reviewed_at AS reviewedAt,created_at AS createdAt FROM leave_requests WHERE employee_id=? ORDER BY created_at DESC,id DESC LIMIT 20").all(employee.id);
       return json(res,200,{success:true,employee,hasOpenArrival:lastEvent?.type==="Arrivée"&&lastEvent.workDate===businessWorkDate(now),lastEvent,punchBlockedReason:availability.blockedReason,history,schedule,accumulatedMinutes,accumulatedMonth:selectedMonth,monthlyHours,leaveRequests});
@@ -456,7 +456,7 @@ const server = createServer(async (req, res) => {
       const staff=db.prepare("SELECT id,first_name AS first,last_name AS last,role,color FROM employees WHERE active=1 ORDER BY first_name,last_name").all();
       const events=db.prepare("SELECT a.id,a.employee_id AS employeeId,a.type,a.timestamp,a.work_date AS workDate,a.service FROM attendance a WHERE substr(a.work_date,1,7)=? ORDER BY a.employee_id,a.work_date,a.timestamp,a.id").all(month);
       const employees=staff.map(employee=>{
-        const own=events.filter(event=>event.employeeId===employee.id),report=buildEmployeeMonthReport(own,month,parisDate(new Date()));
+        const own=events.filter(event=>event.employeeId===employee.id),report=buildEmployeeMonthReport(own,month,parisDate(new Date()),employee);
         return {...employee,morningMinutes:report.morningMinutes,eveningMinutes:report.eveningMinutes,totalMinutes:report.totalMinutes,shifts:report.completedShifts,days:report.completedDays};
       });
       const morningMinutes=employees.reduce((sum,employee)=>sum+employee.morningMinutes,0),eveningMinutes=employees.reduce((sum,employee)=>sum+employee.eveningMinutes,0);
@@ -472,7 +472,7 @@ const server = createServer(async (req, res) => {
       const staff=db.prepare("SELECT id,first_name AS first,last_name AS last,role,color FROM employees WHERE active=1 ORDER BY first_name,last_name").all();
       const events=db.prepare("SELECT a.id,a.employee_id AS employeeId,a.type,a.timestamp,a.work_date AS workDate,a.service FROM attendance a WHERE a.work_date BETWEEN ? AND ? ORDER BY a.employee_id,a.work_date,a.timestamp,a.id").all(weekStart,weekEnd);
       const employees=staff.map(employee=>{
-        const own=events.filter(event=>event.employeeId===employee.id),report=buildEmployeeRangeReport(own,weekStart,weekEnd);
+        const own=events.filter(event=>event.employeeId===employee.id),report=buildEmployeeRangeReport(own,weekStart,weekEnd,employee);
         return {...employee,morningMinutes:report.morningMinutes,eveningMinutes:report.eveningMinutes,totalMinutes:report.totalMinutes,shifts:report.completedShifts,days:report.completedDays};
       });
       const morningMinutes=employees.reduce((sum,employee)=>sum+employee.morningMinutes,0),eveningMinutes=employees.reduce((sum,employee)=>sum+employee.eveningMinutes,0);

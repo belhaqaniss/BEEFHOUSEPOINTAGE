@@ -32,3 +32,35 @@ test('departure display is capped in Paris while retaining the original value',(
   assert.equal(countedDeparture('2026-11-26T22:00:00+01:00','2026-11-26'),'2026-11-26T21:00:00.000Z');
   assert.equal(original,'2026-11-27T02:30:00+01:00');
 });
+
+test('kitchen Tuesdays and Wednesdays end at 01:00 from December only',()=>{
+  const kitchen={id:999,first:'Abdel',last:'Mansri',role:'Cuisine'};
+  const salle={id:998,first:'Aniss',last:'Belhaq',role:'Salle'};
+  const span=date=>[`${date}T20:00:00+01:00`,`${date.slice(0,8)}${String(Number(date.slice(8))+1).padStart(2,'0')}T02:30:00+01:00`,date];
+  assert.equal(duration(...span('2026-11-24'),kitchen),240*60000);
+  assert.equal(duration(...span('2026-12-01'),kitchen),300*60000);
+  assert.equal(duration(...span('2026-12-02'),kitchen),300*60000);
+  assert.equal(duration(...span('2026-12-02'),salle),240*60000);
+  assert.equal(duration(...span('2026-12-03'),kitchen),240*60000);
+  assert.equal(duration(...span('2026-12-04'),kitchen),270*60000);
+  assert.equal(duration(...span('2026-12-05'),kitchen),300*60000);
+  assert.equal(duration(...span('2026-12-06'),kitchen),270*60000);
+});
+
+test('December 1 exception belongs only to Walid Belhaniche and Houssem Soumar',()=>{
+  for(const person of [{id:433,role:'Cuisine'},{id:441,role:'Cuisine'},{first:'walid',last:'Belhaniche',role:'Cuisine'},{first:'Houssem',last:'Soumar',role:'Cuisine'}]){
+    assert.equal(duration('2026-12-01T20:00:00+01:00','2026-12-02T01:30:00+01:00','2026-12-01',person),330*60000);
+    assert.equal(countedDeparture('2026-12-02T01:30:00+01:00','2026-12-01',person),'2026-12-02T00:30:00.000Z');
+  }
+  assert.equal(duration('2026-12-01T20:00:00+01:00','2026-12-02T01:30:00+01:00','2026-12-01',{id:421,first:'Walid',last:'Brainis',role:'Salle'}),240*60000);
+  assert.equal(duration('2026-12-02T20:00:00+01:00','2026-12-03T01:30:00+01:00','2026-12-02',{id:433,role:'Cuisine'}),300*60000);
+});
+
+test('monthly, range, day and displayed departure share the employee exception',()=>{
+  const employee={id:441,first:'Houssem',last:'Soumar',role:'Cuisine'};
+  const events=[{id:1,type:'Arrivée',timestamp:'2026-12-01T20:00:00+01:00',workDate:'2026-12-01'},{id:2,type:'Départ',timestamp:'2026-12-02T01:30:00+01:00',workDate:'2026-12-01'}];
+  const original=JSON.stringify(events),report=buildEmployeeMonthReport(events,'2026-12','2026-12-02',employee);
+  assert.equal(report.days[0].minutes,330);assert.equal(report.totalMinutes,330);assert.equal(report.eveningMinutes,330);
+  assert.equal(buildEmployeeRangeReport(events,'2026-12-01','2026-12-02',employee).totalMinutes,330);
+  assert.equal(JSON.stringify(events),original);
+});

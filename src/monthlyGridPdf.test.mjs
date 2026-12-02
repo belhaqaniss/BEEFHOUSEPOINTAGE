@@ -29,6 +29,13 @@ test('November grid applies the Saturday closing limit and keeps original events
   assert.equal(grid.rows[0].days[6].minutes,300);assert.equal(grid.total,300);
   assert.equal(events[1].timestamp,'2026-11-08T02:30:00+01:00');
 });
+
+test('December grid distinguishes kitchen from dining room and honors individual exceptions',()=>{
+  const people=[employee(999,300,'Cuisine'),employee(998,240),employee(433,330,'Cuisine')];
+  const events=people.flatMap(person=>[event(person.id,'Arrivée','2026-12-01T20:00:00+01:00','2026-12-01'),event(person.id,'Départ','2026-12-02T01:30:00+01:00','2026-12-01')]);
+  const grid=monthlyGrid(report(people,'2026-12'),events,'2026-12-02');
+  assert.deepEqual(grid.rows.map(row=>row.days[0].minutes),[300,240,330]);
+});
 test('paginate large teams and repeat all 31 day headers',()=>{
   const employees=Array.from({length:65},(_,i)=>employee(i,0,i<35?'Salle':'Cuisine'));
   const bytes=buildMonthlyGridPdf(report(employees),[],'2026-10-31');

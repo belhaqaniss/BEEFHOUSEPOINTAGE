@@ -2,6 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildDailyDetailsPdf, buildDailyHoursPdf, previousParisDate } from "./reports.js";
 
+test('daily PDF uses the kitchen limit and the exact individual exception',()=>{
+  const people=[{first:'Abdel',last:'Mansri',role:'Cuisine'},{first:'Houssem',last:'Soumar',role:'Cuisine'},{first:'Walid',last:'Brainis',role:'Salle'}];
+  const records=people.flatMap(person=>[{name:`${person.first} ${person.last}`,type:'Arrivée',timestamp:'2026-12-01T20:00:00+01:00',workDate:'2026-12-01'},{name:`${person.first} ${person.last}`,type:'Départ',timestamp:'2026-12-02T01:30:00+01:00',workDate:'2026-12-01'}]);
+  const pdf=buildDailyHoursPdf('2026-12-01',people,records).toString();
+  assert.match(pdf,/\(01:00\)/);assert.match(pdf,/\(01:30\)/);assert.match(pdf,/\(00:00\)/);
+  assert.match(pdf,/\(5.00\)/);assert.match(pdf,/\(5.50\)/);assert.match(pdf,/\(4.00\)/);
+});
+
 test("génère les deux rapports PDF de la veille",()=>{
   assert.match(previousParisDate(),/^\d{4}-\d{2}-\d{2}$/);
   const detail=buildDailyDetailsPdf({workDate:"2026-08-24",cashierMorning:"A",cashierEvening:"B",fdcMorning:"1",fdcEvening:"2",fdcFinal:"3",cbAmount:"4",cashAmount:"5",totalAmount:"9"},[]);

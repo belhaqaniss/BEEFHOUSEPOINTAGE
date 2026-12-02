@@ -13,7 +13,7 @@ export type EmployeeMonthReport = {
   completedShifts: number;
 };
 
-type EmployeeName = { first: string; last: string };
+type EmployeeName = { id?: number; first: string; last: string; role?: string };
 
 const ascii = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "-");
 const escapePdf = (value: string) => ascii(value).replace(/([\\()])/g, "\\$1");
@@ -102,8 +102,8 @@ export function buildEmployeeHoursPdf(employee: EmployeeName, report: EmployeeMo
   };
   addPage();
   for (const [index, day] of report.days.entries()) {
-    const morning = day.shifts.filter(shift => shift.service === "matin").map(shift => `${localTime(shift.start)} - ${shift.end ? localTime(countedDeparture(shift.end,day.date)) : day.date === today ? "en cours" : "depart absent"}`);
-    const evening = day.shifts.filter(shift => shift.service === "soir").map(shift => `${localTime(shift.start)} - ${shift.end ? localTime(countedDeparture(shift.end,day.date)) : day.date === today ? "en cours" : "depart absent"}`);
+    const morning = day.shifts.filter(shift => shift.service === "matin").map(shift => `${localTime(shift.start)} - ${shift.end ? localTime(countedDeparture(shift.end,day.date,employee)) : day.date === today ? "en cours" : "depart absent"}`);
+    const evening = day.shifts.filter(shift => shift.service === "soir").map(shift => `${localTime(shift.start)} - ${shift.end ? localTime(countedDeparture(shift.end,day.date,employee)) : day.date === today ? "en cours" : "depart absent"}`);
     const lines = Math.max(1, morning.length, evening.length);
     const rowHeight = Math.max(17, lines * 13 + 4);
     if (y - rowHeight < 106) addPage();
@@ -118,10 +118,11 @@ export function buildEmployeeHoursPdf(employee: EmployeeName, report: EmployeeMo
     stream += text(columns[3] + 8, y - 12, 8.3, day.minutes ? hours(day.minutes) : hasOpen ? day.date === today ? "En cours" : "A verifier" : "--", true, hasOpen ? "0.67 0.14 0.18" : "0.13 0.15 0.18");
     y -= rowHeight;
   }
-  if (y < 116) addPage();
+  if (y < 130) addPage();
   stream += text(left, y - 20, 8.7, "A noter", true);
   stream += text(left, y - 35, 7.5, "Services sans depart non comptes. Un jour sans pointage n'est pas une preuve d'absence.", false, "0.39 0.42 0.46");
   stream += text(left, y - 49, 7.5, "Depuis le 01/11/2026 : departs plafonnes a 00:00 ; ven/dim 00:30 ; sam 01:00. Pointages d'origine conserves.", false, "0.39 0.42 0.46");
+  stream += text(left, y - 63, 7.5, "Cuisine : mar/mer jusqu'a 01:00 depuis le 01/12/2026, sauf exception individuelle.", false, "0.39 0.42 0.46");
   pages.push(stream);
   const finished = pages.map((content, index) => content + line(left, 51, right, 51) +
     text(left, 38, 7, "Source : pointage BEEF HOUSE. Document de controle, non bulletin de paie.", false, "0.39 0.42 0.46") +

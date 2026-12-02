@@ -19,7 +19,7 @@ export function monthlyGrid(report:MonthlyHoursReport,events:GridEvent[],through
         if(!Number.isFinite(time))throw Error('Horodatage invalide');
         if(event.type==='Arrivée')start=time;
         else if(event.type==='Départ'){
-          if(start!==null&&time>start&&time-start<86400000)ms+=countedShiftMilliseconds(start,time,date);
+          if(start!==null&&time>start&&time-start<86400000)ms+=countedShiftMilliseconds(start,time,date,employee);
           start=null;
         }
       }
@@ -49,7 +49,8 @@ export function buildMonthlyGridPdf(report:MonthlyHoursReport,events:GridEvent[]
     for(let offset=0;offset<group.rows.length;offset+=28){
       const page=group.rows.slice(offset,offset+28);
       let stream=text(x,805,'BEEF HOUSE - HEURES POINTEES',18,true)+text(x,782,`${new Date(`${grid.month}-01T12:00:00Z`).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).toUpperCase()} - ${group.label}`,13,true);
-      stream+=text(x,764,'Durees en heures:minutes. Depuis 01/11/2026 : fin plafonnee a 00:00 ; ven/dim 00:30 ; sam 01:00.',9);
+      stream+=text(x,764,'Durees en heures:minutes. Depuis 01/11/2026 : 00:00 ; ven/dim 00:30 ; sam 01:00.',9);
+      stream+=text(x,751,'Cuisine : mar/mer 01:00 depuis 01/12/2026. Exceptions individuelles appliquees.',9);
       let y=724;
       const drawRow=(name:string,values:string[],total:string,bold=false,header=false)=>{
         const fill=header?'0.91 0.85 0.85':bold?'0.98 0.93 0.81':'1 1 1';

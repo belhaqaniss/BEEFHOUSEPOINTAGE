@@ -5,7 +5,7 @@ const parisHour = timestamp => Number(new Intl.DateTimeFormat("fr-FR", {
 
 const roundedMinutes = milliseconds => Math.round(milliseconds / 60_000);
 
-export function buildEmployeeRangeReport(events, startDate, endDate) {
+export function buildEmployeeRangeReport(events, startDate, endDate, employee={}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate) || startDate > endDate) {
     throw new Error("Période invalide");
   }
@@ -26,7 +26,7 @@ export function buildEmployeeRangeReport(events, startDate, endDate) {
     if (!open) continue;
     const rawDifference = new Date(event.timestamp).getTime() - new Date(open.start).getTime();
     if (rawDifference <= 0 || rawDifference >= 86_400_000) continue;
-    const difference=countedShiftMilliseconds(open.start,event.timestamp,event.workDate);
+    const difference=countedShiftMilliseconds(open.start,event.timestamp,event.workDate,employee);
     totalMilliseconds += difference;
     if (open.service === "matin") morningMilliseconds += difference;
     completedDays.add(event.workDate);
@@ -40,7 +40,7 @@ export function buildEmployeeRangeReport(events, startDate, endDate) {
   };
 }
 
-export function buildEmployeeMonthReport(events, month, throughDate) {
+export function buildEmployeeMonthReport(events, month, throughDate, employee={}) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error("Mois invalide");
   const [year, monthNumber] = month.split("-").map(Number);
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
@@ -63,7 +63,7 @@ export function buildEmployeeMonthReport(events, month, throughDate) {
         const difference = new Date(event.timestamp).getTime() - new Date(open.start).getTime();
         if (difference > 0 && difference < 86_400_000) {
           open.end = event.timestamp;
-          day.milliseconds += countedShiftMilliseconds(open.start,event.timestamp,event.workDate);
+          day.milliseconds += countedShiftMilliseconds(open.start,event.timestamp,event.workDate,employee);
         }
       }
     }
@@ -85,7 +85,7 @@ export function buildEmployeeMonthReport(events, month, throughDate) {
     if (completed.length) completedDays++;
     completedShifts += completed.length;
     morningMilliseconds += completed.filter(shift => shift.service === "matin")
-      .reduce((sum, shift) => sum + countedShiftMilliseconds(shift.start,shift.end,date), 0);
+      .reduce((sum, shift) => sum + countedShiftMilliseconds(shift.start,shift.end,date,employee), 0);
     days.push({ date, shifts: day.shifts, minutes });
   }
   const totalMinutes = roundedMinutes(totalMilliseconds);
