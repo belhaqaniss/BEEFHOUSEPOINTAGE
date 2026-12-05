@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import {createDailyServices} from './daily-services.js';
+import {loadSharedEmployeeHours} from './shared-employee-hours.js';
 import { canEditBrunch, createBrunchStore } from "./brunch.js";
 import { DatabaseSync } from "node:sqlite";
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
@@ -248,9 +249,10 @@ const server = createServer(async (req, res) => {
       const endDate=new Date(`${today}T12:00:00Z`);endDate.setUTCDate(endDate.getUTCDate()+7);const schedule=db.prepare("SELECT work_date AS workDate,service,MIN(start_minutes) AS startMinutes,MAX(start_minutes)+30 AS endMinutes FROM schedule_blocks WHERE employee_id=? AND work_date BETWEEN ? AND ? GROUP BY work_date,service ORDER BY work_date,startMinutes").all(employee.id,today,endDate.toISOString().slice(0,10)).map(row=>({...row,closing:Boolean(db.prepare("SELECT id FROM schedule_closings WHERE employee_id=? AND work_date=? AND service=?").get(employee.id,row.workDate,row.service))}));
       const monthEvents=db.prepare("SELECT id,type,timestamp,work_date AS workDate FROM attendance WHERE employee_id=? AND substr(work_date,1,7)=? ORDER BY work_date,timestamp,id").all(employee.id,selectedMonth);
       const monthlyHours=buildEmployeeMonthReport(monthEvents,selectedMonth,today,employee);
+      const sharedHours=await loadSharedEmployeeHours(employee,monthlyHours);
       const accumulatedMinutes=monthlyHours.totalMinutes;
       const leaveRequests=db.prepare("SELECT id,start_date AS startDate,end_date AS endDate,reason,status,reviewed_at AS reviewedAt,created_at AS createdAt FROM leave_requests WHERE employee_id=? ORDER BY created_at DESC,id DESC LIMIT 20").all(employee.id);
-      return json(res,200,{success:true,employee,hasOpenArrival:lastEvent?.type==="Arrivée"&&lastEvent.workDate===businessWorkDate(now),lastEvent,punchBlockedReason:availability.blockedReason,history,schedule,accumulatedMinutes,accumulatedMonth:selectedMonth,monthlyHours,leaveRequests});
+      return json(res,200,{success:true,employee,hasOpenArrival:lastEvent?.type==="Arrivée"&&lastEvent.workDate===businessWorkDate(now),lastEvent,punchBlockedReason:availability.blockedReason,history,schedule,accumulatedMinutes,accumulatedMonth:selectedMonth,monthlyHours,leaveRequests,...(sharedHours?{sharedHours}:{})});
     }
     if(data.action==="employeeRequestLeave"){
       const employee=requireEmployee(req),startDate=String(data.startDate||""),endDate=String(data.endDate||""),reason=String(data.reason||"").trim(),today=parisDate(new Date());
