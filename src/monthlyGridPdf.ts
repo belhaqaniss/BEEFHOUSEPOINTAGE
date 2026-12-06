@@ -2,6 +2,15 @@ import type {MonthlyHoursReport} from './monthlyHoursExport';
 import {countedShiftMilliseconds} from '../server/closing-hours.js';
 
 export type GridEvent={name:string;type:string;timestamp:string;workDate:string};
+export type ServerMonthlyGrid={month:string;dayCount:number;total:number;rows:Array<{name:string;kitchen:boolean;total:number;days:Array<{minutes:number|null;open:boolean}>}>};
+export function validateServerGrid(grid:ServerMonthlyGrid){
+  if(!grid||!/^\d{4}-(0[1-9]|1[0-2])$/.test(grid.month)||!Array.isArray(grid.rows))throw Error('Tableau mensuel incomplet');
+  const expectedDays=new Date(Date.UTC(Number(grid.month.slice(0,4)),Number(grid.month.slice(5)),0)).getUTCDate();
+  if(grid.dayCount!==expectedDays)throw Error('Nombre de jours incohérent');
+  for(const row of grid.rows){if(typeof row.name!=='string'||row.days.length!==31||!Number.isSafeInteger(row.total)||row.total<0)throw Error('Ligne mensuelle invalide');let total=0;for(const [index,day]of row.days.entries()){if(day.minutes!==null&&(!Number.isSafeInteger(day.minutes)||day.minutes<0||index>=grid.dayCount))throw Error('Durée journalière invalide');total+=day.minutes||0;}if(total!==row.total)throw Error('Total journalier incohérent');}
+  if(grid.rows.reduce((sum,row)=>sum+row.total,0)!==grid.total)throw Error('Total mensuel incohérent');
+  return grid;
+}
 export function monthlyGrid(report:MonthlyHoursReport,events:GridEvent[],through:string){
   const month=report.month;
   if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('Mois invalide');
@@ -40,8 +49,8 @@ const duration=(m:number)=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`
 const text=(x:number,y:number,s:string,size=8,bold=false)=>`0.12 0.12 0.14 rg BT /${bold?'F2':'F1'} ${size} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${escape(s)}) Tj ET\n`;
 const rect=(x:number,y:number,w:number,h:number,color:string)=>`${color} rg ${x} ${y} ${w} ${h} re f 0.78 0.78 0.78 RG 0.3 w ${x} ${y} ${w} ${h} re S\n`;
 
-export function buildMonthlyGridPdf(report:MonthlyHoursReport,events:GridEvent[],through:string){
-  const grid=monthlyGrid(report,events,through),streams:string[]=[];
+export function buildMonthlyGridPdf(report:MonthlyHoursReport,events:GridEvent[],through:string,serverGrid?:ServerMonthlyGrid){
+  const grid=serverGrid?validateServerGrid(serverGrid):monthlyGrid(report,events,through),streams:string[]=[];
   const x=24,nameWidth=170,dayWidth=29.5,totalWidth=58,width=nameWidth+31*dayWidth+totalWidth;
   const groups=[{label:'SALLE',rows:grid.rows.filter(r=>!r.kitchen)},{label:'CUISINE',rows:grid.rows.filter(r=>r.kitchen)}];
   for(const group of groups){
@@ -50,7 +59,7 @@ export function buildMonthlyGridPdf(report:MonthlyHoursReport,events:GridEvent[]
       const page=group.rows.slice(offset,offset+28);
       let stream=text(x,805,'BEEF HOUSE - HEURES POINTEES',18,true)+text(x,782,`${new Date(`${grid.month}-01T12:00:00Z`).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).toUpperCase()} - ${group.label}`,13,true);
       stream+=text(x,764,'Durees en heures:minutes. Depuis 01/11/2026 : 00:00 ; ven/dim 00:30 ; sam 01:00.',9);
-      stream+=text(x,751,'Cuisine : mar/mer 01:00 depuis 01/12/2026. Exceptions individuelles appliquees.',9);
+      stream+=text(x,751,'Cuisine : mar/mer 01:00 depuis 01/11/2026. Exceptions individuelles appliquees.',9);
       let y=724;
       const drawRow=(name:string,values:string[],total:string,bold=false,header=false)=>{
         const fill=header?'0.91 0.85 0.85':bold?'0.98 0.93 0.81':'1 1 1';
@@ -89,7 +98,7 @@ export function buildMonthlyGridPdf(report:MonthlyHoursReport,events:GridEvent[]
   return new TextEncoder().encode(pdf);
 }
 
-export function downloadMonthlyGridPdf(report:MonthlyHoursReport,events:GridEvent[],through:string){
-  const bytes=buildMonthlyGridPdf(report,events,through),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+export function downloadMonthlyGridPdf(report:MonthlyHoursReport,events:GridEvent[],through:string,serverGrid?:ServerMonthlyGrid){
+  const bytes=buildMonthlyGridPdf(report,events,through,serverGrid),url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
   const link=document.createElement('a');link.href=url;link.download=`heures-par-jour-${report.month}.pdf`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }

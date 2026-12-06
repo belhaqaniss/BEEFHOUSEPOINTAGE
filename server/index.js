@@ -1,3 +1,5 @@
+import {monthlySnapshot} from './monthly-snapshot.js';
+import {setEmployeeArchived} from './employee-archive.js';
 import { createServer } from "node:http";
 import {createDailyServices} from './daily-services.js';
 import {loadSharedEmployeeHours} from './shared-employee-hours.js';
@@ -451,18 +453,17 @@ const server = createServer(async (req, res) => {
     }
     if (data.action === "report") { requirePointageAdmin(req); const rows=db.prepare("SELECT a.id,e.first_name||' '||e.last_name AS name,a.type,a.timestamp,a.work_date AS workDate,a.service,NULL AS scheduledStartMinutes,NULL AS scheduledMorningStartMinutes,NULL AS scheduledEveningStartMinutes FROM attendance a JOIN employees e ON e.id=a.employee_id WHERE a.work_date=? ORDER BY e.first_name,a.timestamp").all(String(data.workDate)); return json(res,200,{success:true,records:rows}); }
     if (data.action === "exportAttendance") { requireNonResponsableAdmin(req); const rows=db.prepare("SELECT e.first_name||' '||e.last_name AS name,a.type,a.timestamp,a.work_date AS workDate,a.service,NULL AS scheduledStartMinutes,NULL AS scheduledMorningStartMinutes,NULL AS scheduledEveningStartMinutes FROM attendance a JOIN employees e ON e.id=a.employee_id WHERE a.work_date=? ORDER BY e.first_name,a.timestamp").all(String(data.workDate)); return json(res,200,{success:true,records:rows}); }
-    if (data.action === "monthlyHours") {
+    if(data.action==='monthlyHours'||data.action==='monthlyGrid'){
       requireSuperAdmin(req);
-      const month=String(data.month||"");
-      if(!/^\d{4}-\d{2}$/.test(month)) throw new Error("Mois invalide");
-      const staff=db.prepare("SELECT id,first_name AS first,last_name AS last,role,color FROM employees WHERE active=1 ORDER BY first_name,last_name").all();
-      const events=db.prepare("SELECT a.id,a.employee_id AS employeeId,a.type,a.timestamp,a.work_date AS workDate,a.service FROM attendance a WHERE substr(a.work_date,1,7)=? ORDER BY a.employee_id,a.work_date,a.timestamp,a.id").all(month);
-      const employees=staff.map(employee=>{
-        const own=events.filter(event=>event.employeeId===employee.id),report=buildEmployeeMonthReport(own,month,parisDate(new Date()),employee);
-        return {...employee,morningMinutes:report.morningMinutes,eveningMinutes:report.eveningMinutes,totalMinutes:report.totalMinutes,shifts:report.completedShifts,days:report.completedDays};
-      });
-      const morningMinutes=employees.reduce((sum,employee)=>sum+employee.morningMinutes,0),eveningMinutes=employees.reduce((sum,employee)=>sum+employee.eveningMinutes,0);
-      return json(res,200,{success:true,month,employees,morningMinutes,eveningMinutes,totalMinutes:morningMinutes+eveningMinutes});
+      const snapshot=monthlySnapshot(db,String(data.month||''),parisDate(new Date()));
+      return json(res,200,{success:true,...(data.action==='monthlyGrid'?snapshot:snapshot.report)});
+    }
+    if(data.action==='setEmployeeArchived'){
+      requireSuperAdmin(req);
+      if(typeof data.archived!=='boolean')throw Object.assign(new Error('Statut invalide'),{status:400});
+      const employee=setEmployeeArchived(db,Number(data.id),data.archived);
+      if(!data.archived)ensureEmployeeAccount(employee.id);
+      return json(res,200,{success:true,employee,employees:employees()});
     }
     if (data.action === "weeklyHours") {
       requireSuperAdmin(req);

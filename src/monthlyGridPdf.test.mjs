@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {monthlyGrid,buildMonthlyGridPdf} from './monthlyGridPdf.ts';
+import {monthlyGrid,buildMonthlyGridPdf,validateServerGrid} from './monthlyGridPdf.ts';
 const employee=(id,total,role='Salle')=>({id,first:'Employé',last:String(id),role,color:'blue',days:1,shifts:1,morningMinutes:0,eveningMinutes:total,totalMinutes:total});
 const report=(employees,month='2026-10')=>({month,employees,totalMinutes:employees.reduce((s,e)=>s+e.totalMinutes,0),morningMinutes:0,eveningMinutes:employees.reduce((s,e)=>s+e.totalMinutes,0)});
 const event=(id,type,timestamp,date='2026-10-01')=>({name:`Employé ${id}`,type,timestamp,workDate:date});
@@ -35,6 +35,14 @@ test('December grid distinguishes kitchen from dining room and honors individual
   const events=people.flatMap(person=>[event(person.id,'Arrivée','2026-12-01T20:00:00+01:00','2026-12-01'),event(person.id,'Départ','2026-12-02T01:30:00+01:00','2026-12-01')]);
   const grid=monthlyGrid(report(people,'2026-12'),events,'2026-12-02');
   assert.deepEqual(grid.rows.map(row=>row.days[0].minutes),[300,240,330]);
+});
+
+test('authoritative server cells render without recalculating closing limits in the browser',()=>{
+  const grid={month:'2026-11',dayCount:30,total:300,rows:[{name:'Abdel Mansri',kitchen:true,total:300,days:Array.from({length:31},(_,i)=>({minutes:i===30?null:i===23?300:0,open:false}))}]};
+  assert.equal(validateServerGrid(grid).total,300);
+  const pdf=buildMonthlyGridPdf(report([employee(2,300,'Cuisine')],'2026-11'),[],'2026-12-06',grid);
+  assert.match(new TextDecoder().decode(pdf),/\(5:00\)/);
+  assert.throws(()=>validateServerGrid({...grid,total:299}),/incohérent/);
 });
 test('paginate large teams and repeat all 31 day headers',()=>{
   const employees=Array.from({length:65},(_,i)=>employee(i,0,i<35?'Salle':'Cuisine'));
