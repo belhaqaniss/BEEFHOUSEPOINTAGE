@@ -4,6 +4,7 @@ import { readExpenseNote, writeExpenseNote, expenseLabel, type ExpenseCategory }
 import { useCallback, useEffect, useState } from "react";
 import "./finance.css";
 import Planning from "./Planning";
+import ReservationsManager from "./ReservationsManager";
 import BrunchEditor from "./BrunchEditor";
 import "./super-employees.css";
 import { downloadDailyExcel } from "./dailyExcel";
@@ -19,6 +20,7 @@ import { downloadMonthlyGridPdf } from "./monthlyGridPdf";
 
 type DashboardData = {
   canEditBrunch?:boolean;
+  canManageReservations?:boolean;
   stats: { activeEmployees:number; inactiveEmployees:number; todayEvents:number; activeSessions:number; administrators:number; customerFeedbackToday:number };
   recent: Array<{ name:string; type:string; timestamp:string; workDate:string }>;
   admins: Array<{ id:number; username:string; role:string; createdAt:string }>;
@@ -61,7 +63,7 @@ export default function SuperAdminDashboard(){
   const[editingEmployee,setEditingEmployee]=useState<{id:number;first:string;last:string;role:string}|null>(null);
   const[deletingEmployeeId,setDeletingEmployeeId]=useState<number|null>(null);
   const[exportDate,setExportDate]=useState(new Date().toLocaleDateString("en-CA")),[exportBusy,setExportBusy]=useState(false);
-  const[view,setView]=useState<"overview"|"planning"|"leave"|"feedback"|"finance"|"team"|"brunch">("overview");
+  const[view,setView]=useState<"overview"|"planning"|"leave"|"feedback"|"finance"|"team"|"brunch"|"reservations">("overview");
   const[hoursMonth,setHoursMonth]=useState(new Date().toLocaleDateString("en-CA").slice(0,7)),[monthlyHours,setMonthlyHours]=useState<MonthlyHoursReport|null>(null),[hoursLoading,setHoursLoading]=useState(false);
   const[feedbackItems,setFeedbackItems]=useState<CustomerFeedback[]>([]),[feedbackLoading,setFeedbackLoading]=useState(false);
   const refresh=useCallback(async()=>{setLoading(true);setError("");try{setData(await request({action:"superDashboard"}))}catch(e){setError(e instanceof Error?e.message:"Chargement impossible")}finally{setLoading(false)}},[]);
@@ -108,7 +110,7 @@ export default function SuperAdminDashboard(){
   const pendingLeaves=data.leaveRequests.filter(item=>item.status==="pending").length;
   return <section className={`super-dashboard view-${view}`}>
     <nav className="super-section-nav" aria-label="Sections du super administrateur"><button className={view==="overview"?"active":""} onClick={()=>setView("overview")}>⌂ Vue d’ensemble</button><button className={view==="finance"?"active":""} onClick={()=>setView("finance")}>€ Finances</button><button className={view==="feedback"?"active":""} onClick={()=>setView("feedback")}>★ Retours clients</button><button className={view==="leave"?"active":""} onClick={()=>setView("leave")}>☀ Congés{pendingLeaves?` (${pendingLeaves})`:""}</button><button className={view==="team"?"active":""} onClick={()=>setView("team")}>● Équipe et accès</button><button className={view==="planning"?"active":""} onClick={()=>setView("planning")}>▦ Planning</button></nav>
-    {data.canEditBrunch&&<button type="button" aria-pressed={view==="brunch"} onClick={()=>setView("brunch")}>☕ Brunch</button>}
+    {data.canManageReservations&&<button type="button" aria-pressed={view==="reservations"} onClick={()=>setView("reservations")}>Réservations</button>}{view==="reservations"&&data.canManageReservations&&<ReservationsManager/>}{data.canEditBrunch&&<button type="button" aria-pressed={view==="brunch"} onClick={()=>setView("brunch")}>☕ Brunch</button>}
     {view==="brunch"&&data.canEditBrunch&&<BrunchEditor/>}
     {editingFinancial&&<FinancialEntryDialog entry={editingFinancial} close={()=>setEditingFinancial(null)} save={async entry=>{await request({action:"updateFinancialEntry",...entry});await refresh();setNotice("Écriture modifiée. Les totaux ont été actualisés.")}}/>}
     {notice&&<div className="message">✓ &nbsp; {notice}<button onClick={()=>setNotice("")}>×</button></div>}

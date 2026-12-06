@@ -1,0 +1,32 @@
+import {initialSettings} from './reservation-defaults.js';
+const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
+export const canManageReservations=(admin,restaurantId)=>Boolean(admin?.role==='superadmin'&&restaurantId!=null&&admin.restaurantId===restaurantId);
+export async function query(sql,params=[],mode='first'){
+ if(!process.env.RESERVATIONS_DB_TOKEN)fail(503,'La connexion aux réservations est indisponible.');
+ try{const r=await fetch(process.env.RESERVATIONS_DB_URL||'http://127.0.0.1:3097/query',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:`Bearer ${process.env.RESERVATIONS_DB_TOKEN}`},body:JSON.stringify({sql,params,mode}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();return await r.json();}catch{fail(503,'La base de réservations est indisponible.');}
+}
+export async function handleReservations(admin,restaurantId,b,run=query){
+ if(!canManageReservations(admin,restaurantId))fail(403,'Réservé au superadmin de Beef House.');
+ if(b.action==='reservationDashboard'){
+  const [config,list]=await Promise.all([run('SELECT value FROM settings WHERE id=1'),run('SELECT id,date,time,guests,name,email,phone,note,status,created_at,notification FROM bookings ORDER BY date DESC,time DESC LIMIT 1000',[],'all')]);
+  return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results,mailReady:false};
+ }
+ if(b.action==='saveReservationSettings'){
+  const s=b.settings;
+   if(!s||typeof s.enabled!=='boolean'||!Number.isInteger(s.maxGuests)||s.maxGuests<1||s.maxGuests>100||!Number.isInteger(s.capacity)||s.capacity<s.maxGuests||s.capacity>1000||!Number.isInteger(s.daysAhead)||s.daysAhead<1||s.daysAhead>365||!Number.isInteger(s.leadHours)||s.leadHours<0||s.leadHours>168||!Array.isArray(s.slotsByDay)||s.slotsByDay.length!==7||s.slotsByDay.some((d)=>!Array.isArray(d)||d.length>48||new Set(d).size!==d.length||d.some((t)=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))))fail(400,'Vérifiez les limites et les horaires (HH:MM séparés par des virgules).');
+   for(const k of ['notificationEmail','privacyContact'])if(typeof s[k]!=='string'||s[k].length>254||(s[k]&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s[k])))fail(400,'Adresse e-mail invalide.');
+   if(s.enabled&&(!s.privacyContact||!s.slotsByDay.some((d)=>d.length)))fail(400,'Renseignez au moins un créneau et un e-mail de contact avant d’ouvrir les réservations.');
+   const clean={enabled:s.enabled,maxGuests:s.maxGuests,capacity:s.capacity,daysAhead:s.daysAhead,leadHours:s.leadHours,notificationEmail:s.notificationEmail,privacyContact:s.privacyContact,slotsByDay:s.slotsByDay};
+
+  await run('INSERT INTO settings(id,value) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value',[JSON.stringify(clean)],'run');return {success:true};
+ }
+ if(b.action==='setReservationStatus'&&['confirmed','declined','cancelled'].includes(b.status)){
+  if(typeof b.id!=='string'||b.id.length>200)fail(400,'Référence invalide.');
+  const {row}=await run('SELECT * FROM bookings WHERE id=?',[b.id]);if(!row)fail(404,'Demande introuvable.');
+  const from=b.status==='cancelled'?'confirmed':'pending';
+  const result=await run('UPDATE bookings SET status=? WHERE id=? AND status=?',[b.status,b.id,from],'run');
+  if(!result.meta?.changes)fail(409,'Cette demande a déjà été traitée. Actualisez la liste.');
+  return {success:true,notification:'not_configured'};
+ }
+ fail(400,'Action invalide.');
+}
