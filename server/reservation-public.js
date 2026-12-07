@@ -1,3 +1,4 @@
+import {notifyBooking} from './reservation-mail.js';
 import {createHash,randomUUID} from 'node:crypto';
 import {isIP} from 'node:net';
 import {query} from './reservation-admin.js';
@@ -6,7 +7,7 @@ import {insertBooking} from './reservation-queries.js';
 const allowedOrigins=new Set(['https://menu.beefhouse-marseille.fr','https://reservation.beefhouse-marseille.fr','https://menubeefhouse.vercel.app',...(process.env.RESERVATIONS_PUBLIC_ORIGINS||'').split(',').filter(Boolean)]);
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 export async function publicSettings(run=query){const {row}=await run('SELECT value FROM settings WHERE id=1');const s=row?JSON.parse(row.value):initialSettings;return {enabled:s.enabled,maxGuests:s.maxGuests,daysAhead:s.daysAhead,leadHours:s.leadHours,slotsByDay:s.slotsByDay,privacyContact:s.privacyContact};}
-export async function submitBooking(b,ip,run=query){
+export async function submitBooking(b,ip,run=query,send=notifyBooking){
  if(!b||b.website)fail(400,'Demande non valide.');
  const {row}=await run('SELECT value FROM settings WHERE id=1');const s=row?JSON.parse(row.value):initialSettings;
  const name=String(b.name||'').trim(),email=String(b.email||'').trim().toLowerCase(),phone=String(b.phone||'').trim(),note=String(b.note||'').trim();
@@ -14,6 +15,8 @@ export async function submitBooking(b,ip,run=query){
  const ipHash=createHash('sha256').update(ip).digest('hex'),since=new Date(Date.now()-3600000).toISOString(),id=randomUUID(),created=new Date().toISOString();
  const result=await run(insertBooking,[id,b.date,b.time,b.guests,name,email,phone,note,created,ipHash,b.date,b.time,b.guests,s.capacity,ipHash,since,email,b.date,b.time,row.value],'run');
  if(!result.meta?.changes)fail(409,'Ce créneau ne peut plus recevoir cette demande, ou une demande identique existe déjà. Choisissez un autre horaire ou contactez le restaurant.');
+ const notification=await send({id,date:b.date,time:b.time,guests:b.guests,name,email,phone},'pending').catch(()=>'failed');
+ try{await run('UPDATE bookings SET notification=? WHERE id=?',[notification,id],'run');}catch{console.error('Reservation mail status could not be stored');}
  return {id,status:'pending'};
 }
 export async function handlePublicReservations(req,res,url){
