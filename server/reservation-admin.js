@@ -1,4 +1,5 @@
 import {notifyBooking,mailReady} from './reservation-mail.js';
+import {defaultEmailTemplates,validateEmailTemplates} from './reservation-email-templates.js';
 import {initialSettings} from './reservation-defaults.js';
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 export const canManageReservations=(admin,restaurantId)=>Boolean(admin?.role==='superadmin'&&restaurantId!=null&&admin.restaurantId===restaurantId);
@@ -11,7 +12,7 @@ export async function handleReservations(admin,restaurantId,b,run=query,send=not
  if(!(b.action==='reservationDashboard'?canViewReservations(admin,restaurantId):canManageReservations(admin,restaurantId)))fail(403,'Réservé au superadmin de Beef House.');
  if(b.action==='reservationDashboard'){
   const [config,list]=await Promise.all([run('SELECT value FROM settings WHERE id=1'),run('SELECT id,date,time,guests,name,email,phone,note,status,created_at,notification FROM bookings ORDER BY date DESC,time DESC LIMIT 1000',[],'all')]);
-  return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results,mailReady:mailReady()};
+  return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results,emailTemplateDefaults:defaultEmailTemplates,mailReady:mailReady()};
  }
  if(b.action==='saveReservationSettings'){
   const s=b.settings;
@@ -20,15 +21,19 @@ export async function handleReservations(admin,restaurantId,b,run=query,send=not
    if(s.enabled&&(!s.privacyContact||!s.slotsByDay.some((d)=>d.length)))fail(400,'Renseignez au moins un créneau et un e-mail de contact avant d’ouvrir les réservations.');
    const clean={enabled:s.enabled,maxGuests:s.maxGuests,capacity:s.capacity,daysAhead:s.daysAhead,leadHours:s.leadHours,notificationEmail:s.notificationEmail,privacyContact:s.privacyContact,slotsByDay:s.slotsByDay};
 
+  if(s.emailTemplates!==undefined)clean.emailTemplates=validateEmailTemplates(s.emailTemplates);
+  else {const {row}=await run('SELECT value FROM settings WHERE id=1');if(row){const previous=JSON.parse(row.value);if(previous.emailTemplates)clean.emailTemplates=previous.emailTemplates;}}
   await run('INSERT INTO settings(id,value) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value',[JSON.stringify(clean)],'run');return {success:true};
  }
  if(b.action==='setReservationStatus'&&['confirmed','declined','cancelled'].includes(b.status)){
   if(typeof b.id!=='string'||b.id.length>200)fail(400,'Référence invalide.');
   const {row}=await run('SELECT * FROM bookings WHERE id=?',[b.id]);if(!row)fail(404,'Demande introuvable.');
+  const {row:config}=await run('SELECT value FROM settings WHERE id=1');
+  const templates=config?JSON.parse(config.value).emailTemplates:undefined;
   const from=b.status==='cancelled'?'confirmed':'pending';
   const result=await run('UPDATE bookings SET status=? WHERE id=? AND status=?',[b.status,b.id,from],'run');
   if(!result.meta?.changes)fail(409,'Cette demande a déjà été traitée. Actualisez la liste.');
-  const notification=await send(row,b.status).catch(()=>'failed');
+  const notification=await send(row,b.status,templates).catch(()=>'failed');
   try{await run('UPDATE bookings SET notification=? WHERE id=?',[notification,b.id],'run');}catch{console.error('Reservation mail status could not be stored');}
   // Legacy UI uses sent for SMTP acceptance; mailStatus retains the precise queue state.
   return {success:true,notification:notification==='queued'?'sent':notification,mailStatus:notification};

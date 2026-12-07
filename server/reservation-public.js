@@ -15,7 +15,7 @@ export async function submitBooking(b,ip,run=query,send=notifyBooking){
  const ipHash=createHash('sha256').update(ip).digest('hex'),since=new Date(Date.now()-3600000).toISOString(),id=randomUUID(),created=new Date().toISOString();
  const result=await run(insertBooking,[id,b.date,b.time,b.guests,name,email,phone,note,created,ipHash,b.date,b.time,b.guests,s.capacity,ipHash,since,email,b.date,b.time,row.value],'run');
  if(!result.meta?.changes)fail(409,'Ce créneau ne peut plus recevoir cette demande, ou une demande identique existe déjà. Choisissez un autre horaire ou contactez le restaurant.');
- const notification=await send({id,date:b.date,time:b.time,guests:b.guests,name,email,phone},'pending').catch(()=>'failed');
+ const notification=await send({id,date:b.date,time:b.time,guests:b.guests,name,email,phone},'pending',s.emailTemplates).catch(()=>'failed');
  try{await run('UPDATE bookings SET notification=? WHERE id=?',[notification,id],'run');}catch{console.error('Reservation mail status could not be stored');}
  return {id,status:'pending'};
 }
