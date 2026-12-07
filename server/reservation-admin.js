@@ -2,12 +2,13 @@ import {notifyBooking,mailReady} from './reservation-mail.js';
 import {initialSettings} from './reservation-defaults.js';
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 export const canManageReservations=(admin,restaurantId)=>Boolean(admin?.role==='superadmin'&&restaurantId!=null&&admin.restaurantId===restaurantId);
+export const canViewReservations=(admin,restaurantId)=>Boolean(['admin','superadmin'].includes(admin?.role)&&restaurantId!=null&&admin.restaurantId===restaurantId);
 export async function query(sql,params=[],mode='first'){
  if(!process.env.RESERVATIONS_DB_TOKEN)fail(503,'La connexion aux réservations est indisponible.');
  try{const r=await fetch(process.env.RESERVATIONS_DB_URL||'http://127.0.0.1:3097/query',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:`Bearer ${process.env.RESERVATIONS_DB_TOKEN}`},body:JSON.stringify({sql,params,mode}),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();return await r.json();}catch{fail(503,'La base de réservations est indisponible.');}
 }
 export async function handleReservations(admin,restaurantId,b,run=query,send=notifyBooking){
- if(!canManageReservations(admin,restaurantId))fail(403,'Réservé au superadmin de Beef House.');
+ if(!(b.action==='reservationDashboard'?canViewReservations(admin,restaurantId):canManageReservations(admin,restaurantId)))fail(403,'Réservé au superadmin de Beef House.');
  if(b.action==='reservationDashboard'){
   const [config,list]=await Promise.all([run('SELECT value FROM settings WHERE id=1'),run('SELECT id,date,time,guests,name,email,phone,note,status,created_at,notification FROM bookings ORDER BY date DESC,time DESC LIMIT 1000',[],'all')]);
   return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results,mailReady:mailReady()};

@@ -1,5 +1,5 @@
 import {handlePublicReservations} from './reservation-public.js';
-import {canManageReservations,handleReservations} from './reservation-admin.js';
+import {canManageReservations,canViewReservations,handleReservations} from './reservation-admin.js';
 import {monthlySnapshot} from './monthly-snapshot.js';
 import {setEmployeeArchived} from './employee-archive.js';
 import { createServer } from "node:http";
@@ -206,7 +206,7 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && (url.searchParams.get("action") || "employees") === "employees") return json(res, 200, employees());
     if (req.method !== "POST") return json(res, 405, { success:false, message:"Méthode refusée" });
     const data = await body(req);
-    if(['reservationDashboard','saveReservationSettings','setReservationStatus'].includes(data.action))return json(res,200,await handleReservations(requireSuperAdmin(req),mainRestaurant.id,data));
+    if(['reservationDashboard','saveReservationSettings','setReservationStatus'].includes(data.action))return json(res,200,await handleReservations(requireAdmin(req),mainRestaurant.id,data));
     if(data.action==='dailyServices'){
       requireNonResponsableAdmin(req);return json(res,200,{success:true,services:dailyServices.get(String(data.workDate||''))});
     }
@@ -328,7 +328,7 @@ const server = createServer(async (req, res) => {
       return json(res,200,{success:true,token,expiresAt:expires,username:admin.username,role:admin.role});
     }
     if (data.action === "logout") { const token=String(req.headers.authorization||"").replace(/^Bearer\s+/i,""); if(token){db.prepare("DELETE FROM sessions WHERE token=?").run(token);db.prepare("DELETE FROM hyper_sessions WHERE token=?").run(token);} return json(res,200,{success:true}); }
-    if (data.action === "session") { const current=requireAdmin(req); return json(res,200,{success:true,username:current.username,role:current.role,restaurantId:current.restaurantId}); }
+    if (data.action === "session") { const current=requireAdmin(req); return json(res,200,{success:true,username:current.username,role:current.role,restaurantId:current.restaurantId,canViewReservations:canViewReservations(current,mainRestaurant.id)}); }
     if(data.action==="unlockManualPointage"){
       requirePointageAdmin(req);
       const sessionToken=adminTokenFromRequest(req),now=Date.now(),attempt=manualPointageAttempts.get(sessionToken);
