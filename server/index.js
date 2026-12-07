@@ -1,3 +1,4 @@
+import {handlePublicReservations} from './reservation-public.js';
 import {canManageReservations,handleReservations} from './reservation-admin.js';
 import {monthlySnapshot} from './monthly-snapshot.js';
 import {setEmployeeArchived} from './employee-archive.js';
@@ -189,6 +190,8 @@ const whatsapp = createWhatsAppHandler({ db, json });
 const telegram = createTelegramHandler({ db, json });
 
 const server = createServer(async (req, res) => {
+  const reservationUrl=new URL(req.url,'http://server.internal');
+  if(reservationUrl.pathname==='/api/reservations'||reservationUrl.pathname==='/api/reservations/settings')return handlePublicReservations(req,res,reservationUrl);
   if (req.method === "OPTIONS") return json(res, 204, {});
   const url = new URL(req.url, "http://server.internal");
   if (url.pathname === "/api/health") return json(res, 200, { success:true, database:"sqlite" });
