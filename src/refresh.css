@@ -50,14 +50,27 @@ main .stat-card.green>b{background:#e4f4ea!important;color:#2f7a4f!important}
 main .stat-card.clickable{cursor:pointer;transition:transform .15s,box-shadow .15s}
 main .stat-card.clickable:hover,main .stat-card.clickable:focus-visible{transform:translateY(-2px);box-shadow:0 12px 28px rgba(22,21,20,.1);outline:0;border-color:var(--brand)}
 
-/* Connexion : panneau sombre à gauche */
+/* Connexion */
 .login-page::before{content:'BEEF\A HOUSE'}
-@media(min-width:801px){
-  .login-page{background:linear-gradient(90deg,var(--night) 0 50%,var(--paper) 50% 100%)}
-  .login-page::before{color:#fff}
-  .login-card{border-left:0}
+/* 16 px minimum : sinon Safari (iPad, iPhone) zoome dès qu'on touche un champ */
+.login-card input{font-size:16px}
+/* Ordinateur et iPad en paysage : deux moitiés égales, marque à gauche sur fond sombre */
+@media(min-width:901px){
+  .login-page{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding:0;background:linear-gradient(90deg,var(--night) 0 50%,var(--paper) 50% 100%)}
+  .login-page::before{color:#fff;justify-self:center;font-size:clamp(64px,7.5vw,116px)}
+  .login-card{justify-self:center;width:min(420px,calc(100% - 80px));padding:40px 0;border-left:0}
 }
-@media(max-width:800px){
+/* iPad en portrait : bandeau sombre en haut, formulaire centré dessous */
+@media(min-width:601px) and (max-width:900px){
+  .login-page{display:flex;flex-direction:column;align-items:center;gap:0;padding:0;min-height:100dvh;background:var(--paper)}
+  .login-page::before{content:'BEEF HOUSE';display:block;align-self:stretch;box-sizing:border-box;width:100%;max-width:none;white-space:normal;margin:0;padding:64px 56px 48px;border-top:8px solid var(--accent);background:var(--night);color:#fff;font-size:64px;line-height:.95}
+  .login-card{width:min(520px,calc(100% - 96px));margin:56px auto;padding:0;border:0;min-height:0}
+  .login-logo{display:none}
+  .login-title h1{font-size:40px}
+  .login-card input{min-height:54px}
+  .login-submit{min-height:56px;font-size:15px}
+}
+@media(max-width:600px){
   .login-page::before{content:'BEEF HOUSE'}
 }
 
@@ -161,3 +174,5 @@ main .reservations-manager .reservation-email-editor details{background:#f7f5f1}
   main .reservations-manager .stats strong{font-size:20px}
 }
 main .reservations-manager input[type=checkbox]{accent-color:var(--brand)}
+main .reservations-manager button.danger{margin-left:auto;background:transparent;border-color:transparent;color:var(--muted);font-weight:600}
+main .reservations-manager button.danger:not(:disabled):hover{background:var(--brand-soft);border-color:var(--brand-soft);color:var(--brand)}

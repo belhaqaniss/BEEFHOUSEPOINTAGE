@@ -38,5 +38,12 @@ export async function handleReservations(admin,restaurantId,b,run=query,send=not
   // Legacy UI uses sent for SMTP acceptance; mailStatus retains the precise queue state.
   return {success:true,notification:notification==='queued'?'sent':notification,mailStatus:notification};
  }
+ if(b.action==='deleteReservation'){
+  // Suppression définitive (réservations de test, doublons) : aucun e-mail n'est envoyé au client.
+  if(typeof b.id!=='string'||!b.id||b.id.length>200)fail(400,'Référence invalide.');
+  const result=await run('DELETE FROM bookings WHERE id=?',[b.id],'run');
+  if(!result.meta?.changes)fail(404,'Demande introuvable. Actualisez la liste.');
+  return {success:true};
+ }
  fail(400,'Action invalide.');
 }

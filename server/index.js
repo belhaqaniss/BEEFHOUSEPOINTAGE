@@ -215,7 +215,7 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && (url.searchParams.get("action") || "employees") === "employees") return json(res, 200, employees());
     if (req.method !== "POST") return json(res, 405, { success:false, message:"Méthode refusée" });
     const data = await body(req);
-    if(['reservationDashboard','saveReservationSettings','setReservationStatus'].includes(data.action))return json(res,200,await handleReservations(requireAdmin(req),mainRestaurant.id,data));
+    if(['reservationDashboard','saveReservationSettings','setReservationStatus','deleteReservation'].includes(data.action))return json(res,200,await handleReservations(requireAdmin(req),mainRestaurant.id,data));
     if(data.action==='dailyServices'){
       requireNonResponsableAdmin(req);return json(res,200,{success:true,services:dailyServices.get(String(data.workDate||''))});
     }
