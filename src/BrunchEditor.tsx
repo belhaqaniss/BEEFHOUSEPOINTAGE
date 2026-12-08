@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { useEffect, useState } from 'react';
 import { apiUrl } from './apiUrl';
 import './brunch-editor.css';
@@ -17,7 +18,7 @@ export default function BrunchEditor(){
   useEffect(()=>{let cancelled=false;request({action:'getBrunch'}).then(value=>{if(!cancelled)setSnapshot(value)}).catch(err=>{if(!cancelled)setError(err.message)});return()=>{cancelled=true}},[]);
   const update=(index:number,field:number,value:string)=>setSnapshot(current=>current&&({...current,brunch:{...current.brunch,items:current.brunch.items.map((item,i)=>i===index?item.map((v,k)=>k===field?(field===2?Number(value):value):v) as Item:item)}}));
   const save=async(event:React.FormEvent)=>{event.preventDefault();if(!snapshot||busy)return;setBusy(true);setError('');setNotice('');try{setSnapshot(await request({action:'saveBrunch',...snapshot}));setNotice('Brunch enregistré. La carte en ligne le récupère à son ouverture.')}catch(err){setError(err instanceof Error?err.message:'Enregistrement impossible')}finally{setBusy(false)}};
-  return <section className="super-panel brunch-editor"><h3>Carte du brunch</h3><p>Modifier les formules sur <a href="https://menu.beefhouse-marseille.fr/#brunch" target="_blank" rel="noreferrer">le menu public ↗</a>. Les autres catégories ne sont pas modifiées.</p>
+  return <section className="super-panel brunch-editor"><h3>Carte du brunch</h3><p>Modifier les formules sur <a href="https://menu.beefhouse-marseille.fr/#brunch" target="_blank" rel="noreferrer">le menu public <Icon name="external"/></a>. Les autres catégories ne sont pas modifiées.</p>
     {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
     {!snapshot?<p>Chargement du brunch…</p>:<form onSubmit={save}><fieldset disabled={busy}>
       <div className="brunch-fields">{(['Français','Anglais'] as const).map((language,i)=><label key={language}>Disponibilité — {language}<input maxLength={300} value={snapshot.brunch.notice[i]} onChange={e=>{const value=e.target.value;setSnapshot(current=>{if(!current)return current;const next=[...current.brunch.notice] as [string,string];next[i]=value;return {...current,brunch:{...current.brunch,notice:next}}})}}/></label>)}</div>

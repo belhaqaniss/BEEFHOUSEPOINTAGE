@@ -1,0 +1,90 @@
+/* Relook de l'espace admin : chargé en dernier, à retirer de main.tsx pour revenir à l'ancien style. */
+:root{--brand:#d62323;--brand-dark:#b01b1b;--brand-soft:#fdeceb;--night:#161514;--card:#fff;--radius:14px;--shadow:0 1px 2px rgba(22,21,20,.05),0 8px 24px rgba(22,21,20,.06)}
+
+/* Icônes SVG */
+.ico{width:1.1em;height:1.1em;flex:none;vertical-align:-.18em}
+button:has(>.ico),a:has(>.ico),main .message:has(>.ico),.privacy:has(>.ico),main .qr-security span:has(>.ico){display:inline-flex;align-items:center;justify-content:center;gap:.5em}
+main .message:has(>.ico){display:flex;justify-content:flex-start}
+main .message>.ico{color:#2f7a4f}
+
+/* Formes : boutons et champs arrondis */
+button{border-radius:8px}
+input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:8px}
+.primary,.login-submit{border-radius:10px;transition:background-color .15s,transform .15s,box-shadow .15s}
+.primary:not(:disabled):hover,.login-submit:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(214,35,35,.28)}
+
+/* En-tête : bande sombre */
+main>header{background:var(--night);border-bottom:0;color:#fff}
+main>header .brand>b::after{color:#fff}
+main>header .date{color:#c9c5bc}
+main>header .logout{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:8px}
+main>header .logout:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* Titre de section */
+main .hero{margin:6px 2px 16px}
+main .hero label{color:var(--ink);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}
+main .hero p{color:var(--muted);font-size:13px}
+
+/* Onglets : barre en pastilles */
+main .shell>nav,main .super-section-nav{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:6px;gap:4px;margin:0 0 26px}
+main .shell>nav button,main .super-section-nav button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:10px 14px;border:0;border-bottom:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:600;font-size:13px;box-shadow:none}
+main .shell>nav button:hover,main .super-section-nav button:hover{background:#f3f1ec;color:var(--ink)}
+main .shell>nav button.active,main .super-section-nav button.active{background:var(--brand);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(214,35,35,.25)}
+main .shell>nav button.active:hover,main .super-section-nav button.active:hover{background:var(--brand-dark);color:#fff}
+main .shell>nav button .ico,main .super-section-nav button .ico{width:17px;height:17px}
+
+/* Cartes */
+main .card,main .super-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+main .cardhead>span{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:15px}
+main .cardhead>span .ico{width:20px;height:20px}
+main .message{border-radius:10px}
+
+/* Chiffres clés du tableau de bord */
+main .stat-card{background:var(--card);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 16px}
+main .stat-card>b{width:40px;height:40px;display:grid;place-items:center;border-radius:10px!important}
+main .stat-card>b .ico{width:20px;height:20px}
+main .stat-card.red>b{background:var(--brand-soft)!important;color:var(--brand)!important}
+main .stat-card.gold>b{background:#fff3d9!important;color:#9a6400!important}
+main .stat-card.dark>b{background:var(--night)!important;color:#fff!important}
+main .stat-card.green>b{background:#e4f4ea!important;color:#2f7a4f!important}
+main .stat-card.clickable{cursor:pointer;transition:transform .15s,box-shadow .15s}
+main .stat-card.clickable:hover,main .stat-card.clickable:focus-visible{transform:translateY(-2px);box-shadow:0 12px 28px rgba(22,21,20,.1);outline:0;border-color:var(--brand)}
+
+/* Connexion : panneau sombre à gauche */
+.login-page::before{content:'BEEF\A HOUSE'}
+@media(min-width:801px){
+  .login-page{background:linear-gradient(90deg,var(--night) 0 50%,var(--paper) 50% 100%)}
+  .login-page::before{color:#fff}
+  .login-card{border-left:0}
+}
+@media(max-width:800px){
+  .login-page::before{content:'BEEF HOUSE'}
+}
+
+/* Mobile */
+@media(max-width:600px){
+  main .shell>nav,main .super-section-nav{border-radius:12px;padding:5px}
+  main .shell>nav button,main .super-section-nav button{padding:9px 12px;font-size:12px}
+  main .stat-card{padding:14px}
+}
+
+/* Barre d'export du jour */
+main .super-export{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* Petits intitulés : couleur de la marque, sans lettres espacées */
+main .attendance-qr-card small,main .manual-access-card>small{color:var(--brand);font-size:12px;font-weight:700;letter-spacing:0;text-transform:none}
+main .qr-security span:has(>.ico){justify-content:flex-start}
+main .qr-security .ico{color:var(--brand)}
+
+/* Intitulés de sections de formulaires */
+main .details h3,main .people-panel>h3,main .menu-panel>h3{text-transform:none;letter-spacing:0;font-size:13px;font-weight:700}
+
+/* Mobile : pas de barre de défilement visible sous les onglets, intitulés sans espacement */
+main .shell>nav,main .super-section-nav{scrollbar-width:none}
+main .attendance-qr-card small{letter-spacing:0!important;text-transform:none!important}
+
+/* Total général du mois : bloc sombre, quel que soit l'ordre de chargement des CSS */
+main .monthly-hours-summary>div.grand{background:var(--night);border-color:var(--night)}
+main .monthly-hours-summary>div.grand span{color:#d8d5cd}
+main .monthly-hours-summary>div.grand strong{color:#fff}
+main .shell>nav::-webkit-scrollbar,main .super-section-nav::-webkit-scrollbar{display:none}

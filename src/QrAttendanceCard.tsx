@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
@@ -9,5 +10,5 @@ export default function QrAttendanceCard({api}:{api:(data:object)=>Promise<any>}
     void refresh();refreshTimer=window.setInterval(()=>void refresh(),10_000);countdownTimer=window.setInterval(()=>setSeconds(value=>value<=1?10:value-1),1_000);
     return()=>{active=false;window.clearInterval(refreshTimer);window.clearInterval(countdownTimer)};
   },[api]);
-  return <section className="card attendance-qr-card"><div><small>POINTAGE MOBILE</small><h2>Scannez pour pointer</h2><p>Connectez-vous sur votre téléphone, signez, puis validez. Le code change automatiquement toutes les 10 secondes.</p><div className="qr-security"><span>✓ QR sécurisé</span><span>✓ Signature obligatoire</span><span>✓ Usage temporaire</span></div></div><div className="qr-visual">{image?<img src={image} alt="QR code de pointage employé"/>:<div className="qr-placeholder">Chargement…</div>}<strong>Nouveau code dans {seconds}s</strong>{error&&<small>{error}</small>}</div></section>;
+  return <section className="card attendance-qr-card"><div><small>Pointage mobile</small><h2>Scannez pour pointer</h2><p>Connectez-vous sur votre téléphone, signez, puis validez. Le code change automatiquement toutes les 10 secondes.</p><div className="qr-security"><span><Icon name="check"/>QR sécurisé</span><span><Icon name="check"/>Signature obligatoire</span><span><Icon name="check"/>Usage temporaire</span></div></div><div className="qr-visual">{image?<img src={image} alt="QR code de pointage employé"/>:<div className="qr-placeholder">Chargement…</div>}<strong>Nouveau code dans {seconds}s</strong>{error&&<small>{error}</small>}</div></section>;
 }

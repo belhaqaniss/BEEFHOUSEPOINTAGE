@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import { useCallback, useEffect, useState } from "react";
 import Planning from "./Planning";
 import "./responsable.css";
@@ -66,8 +67,8 @@ export default function ResponsableDashboard({request}:{request:(payload:object)
 
   if(loading)return <div className="super-loading">Chargement de l’espace responsable…</div>;
   return <div className="responsable-dashboard">
-    <div className="responsable-banner"><div><small>ACCÈS RESPONSABLE</small><strong>Planning et gestion de l’équipe</strong><p>Organisez les services et maintenez la liste des employés.</p></div><span>{employees.filter(employee=>employee.active).length} employés actifs</span></div>
-    {message&&<div className="message">✓ &nbsp; {message}<button onClick={()=>setMessage("")}>×</button></div>}
+    <div className="responsable-banner"><div><small>Accès responsable</small><strong>Planning et gestion de l’équipe</strong><p>Organisez les services et maintenez la liste des employés.</p></div><span>{employees.filter(employee=>employee.active).length} employés actifs</span></div>
+    {message&&<div className="message"><Icon name="check"/>{message}<button onClick={()=>setMessage("")}>×</button></div>}
     {error&&<div className="super-alert">{error}<button onClick={()=>setError("")}>×</button></div>}
     <Planning employees={employees} request={request}/>
     <article className="super-panel employees-panel responsable-team-panel">
@@ -76,7 +77,7 @@ export default function ResponsableDashboard({request}:{request:(payload:object)
         <input required value={form.first} onChange={event=>setForm({...form,first:event.target.value})} placeholder="Prénom"/>
         <input required value={form.last} onChange={event=>setForm({...form,last:event.target.value})} placeholder="Nom"/>
         <input required value={form.role} onChange={event=>setForm({...form,role:event.target.value})} placeholder="Poste"/>
-        <button disabled={busy}>＋ Ajouter l’employé</button>
+        <button disabled={busy}><Icon name="plus"/>Ajouter l’employé</button>
       </form>
       {editing&&<form className="employee-edit-form" onSubmit={saveEmployee}>
         <div><strong>Modifier l’employé</strong><small>Les pointages et les horaires déjà enregistrés seront conservés.</small></div>

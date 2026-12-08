@@ -19,6 +19,7 @@ import "./customer-feedback.css";
 import "./qr-camera.css";
 import "./mobile.css";
 import "./atelier.css";
+import "./refresh.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

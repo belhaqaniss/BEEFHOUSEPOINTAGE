@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import {useEffect,useRef,useState} from 'react';
 import type {DailyDetail,DailyEntry} from './dailyDetailsPdf';
 import {downloadDailyServicePdf,type ServiceDetail} from './dailyServicePdf';
@@ -25,7 +26,7 @@ export default function DailyServiceDetails({date,request,onSaved}:{date:string;
       <input aria-label={`Libellé ${service}`} maxLength={300} placeholder="Libellé" value={draft.label} onChange={e=>setDrafts(p=>({...p,[service]:{...draft,label:e.target.value}}))}/><input aria-label={`Montant ${service}`} type="number" min="0" step="0.01" value={draft.amount||''} onChange={e=>setDrafts(p=>({...p,[service]:{...draft,amount:Number(e.target.value)}}))}/>
       <button type="button" onClick={()=>{if(!draft.label.trim()||!Number.isFinite(draft.amount)||draft.amount<0||draft.kind!=='erreur'&&!category){setError('Renseignez le libellé, le montant et la catégorie.');return}setForms(p=>({...p,[service]:{...p[service],entries:[...p[service].entries,{...draft,label:draft.label.trim(),service}]}}));setDrafts(p=>({...p,[service]:{kind:'depense',label:'',amount:0,note:''}}));setError('')}}>+ Ajouter</button></div>
       <ul className="service-entry-list">{form.entries.map((entry,i)=><li key={i}><span>{entry.label}<small>{entry.kind==='offert'?offeredLabel(entry.note):entry.kind==='depense'?expenseLabel(entry.note):'Erreur'}</small></span><b>{entry.amount.toFixed(2)} €</b><button type="button" aria-label={`Retirer ${entry.label}`} onClick={()=>setForms(p=>({...p,[service]:{...p[service],entries:p[service].entries.filter((_,index)=>index!==i)}}))}>×</button></li>)}</ul>
-      <div className="service-actions"><button type="submit">{busy===service?'Enregistrement…':`Enregistrer le ${service}`}</button><button type="button" onClick={()=>downloadDailyServicePdf(service,date,form,form.entries)}>↓ PDF {service}</button></div>
+      <div className="service-actions"><button type="submit">{busy===service?'Enregistrement…':`Enregistrer le ${service}`}</button><button type="button" onClick={()=>downloadDailyServicePdf(service,date,form,form.entries)}><Icon name="download"/>PDF {service}</button></div>
     </fieldset></form>;
   })}</div></section>;
 }
