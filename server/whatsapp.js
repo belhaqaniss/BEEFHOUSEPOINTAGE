@@ -125,9 +125,9 @@ export const parseBotCommand=(db,input)=>{
 export const description=action=>action.action==="delete"?`SUPPRIMER ${action.employeeName}\n${action.workDate} · ${action.service}`:`ENREGISTRER ${action.employeeName}\n${action.workDate} · ${action.service}\n${timeLabel(action.startMinutes)} — ${action.closing?"FERMETURE":timeLabel(action.endMinutes)}`;
 export const batchDescription=actions=>actions.map((action,index)=>`${index+1}. ${description(action)}`).join("\n\n");
 
-export const applyAction=(db,phone,action)=>{
+export const applyAction=(db,phone,action,{transaction=true}={})=>{
   const createdBy=db.prepare("SELECT id FROM admins WHERE role='superadmin' ORDER BY id LIMIT 1").get()?.id||null;
-  db.exec("BEGIN");try{
+  if(transaction)db.exec("BEGIN");try{
     db.prepare("DELETE FROM schedule_blocks WHERE employee_id=? AND work_date=? AND service=?").run(action.employeeId,action.workDate,action.service);
     db.prepare("DELETE FROM schedule_closings WHERE employee_id=? AND work_date=? AND service=?").run(action.employeeId,action.workDate,action.service);
     if(action.action==="set"){
@@ -136,8 +136,14 @@ export const applyAction=(db,phone,action)=>{
       if(action.closing)db.prepare("INSERT INTO schedule_closings(employee_id,work_date,service,created_by) VALUES(?,?,?,?)").run(action.employeeId,action.workDate,action.service,createdBy);
     }
     db.prepare("INSERT INTO whatsapp_audit_log(phone_number,action,employee_id,work_date,service,details) VALUES(?,?,?,?,?,?)").run(phone,action.action,action.employeeId,action.workDate,action.service,JSON.stringify(action));
-    db.prepare("DELETE FROM whatsapp_pending_actions WHERE phone_number=?").run(phone);db.exec("COMMIT");
-  }catch(error){db.exec("ROLLBACK");throw error}
+    db.prepare("DELETE FROM whatsapp_pending_actions WHERE phone_number=?").run(phone);if(transaction)db.exec("COMMIT");
+  }catch(error){if(transaction)db.exec("ROLLBACK");throw error}
+};
+
+export const applyActions=(db,owner,actions)=>{
+  db.exec('BEGIN IMMEDIATE');
+  try{for(const action of actions)applyAction(db,owner,action,{transaction:false});db.exec('COMMIT')}
+  catch(error){db.exec('ROLLBACK');throw error}
 };
 
 const scheduleRows=(db,weekStart,group)=>{

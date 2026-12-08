@@ -33,11 +33,18 @@ test('departure display is capped in Paris while retaining the original value',(
   assert.equal(original,'2026-11-27T02:30:00+01:00');
 });
 
-test('kitchen Tuesdays and Wednesdays end at 01:00 from December only',()=>{
+test('kitchen Tuesdays and Wednesdays end at 01:00 from November',()=>{
   const kitchen={id:999,first:'Abdel',last:'Mansri',role:'Cuisine'};
   const salle={id:998,first:'Aniss',last:'Belhaq',role:'Salle'};
   const span=date=>[`${date}T20:00:00+01:00`,`${date.slice(0,8)}${String(Number(date.slice(8))+1).padStart(2,'0')}T02:30:00+01:00`,date];
-  assert.equal(duration(...span('2026-11-24'),kitchen),240*60000);
+  assert.equal(duration(...span('2026-10-27'),kitchen),390*60000);
+  assert.equal(duration(...span('2026-11-24'),kitchen),300*60000);
+  assert.equal(duration(...span('2026-11-25'),kitchen),300*60000);
+  assert.equal(duration(...span('2026-11-24'),salle),240*60000);
+  assert.equal(duration(...span('2026-11-06'),kitchen),270*60000);
+  assert.equal(duration(...span('2026-11-07'),kitchen),300*60000);
+  assert.equal(duration(...span('2026-11-08'),kitchen),270*60000);
+  assert.equal(duration(...span('2026-11-09'),kitchen),240*60000);
   assert.equal(duration(...span('2026-12-01'),kitchen),300*60000);
   assert.equal(duration(...span('2026-12-02'),kitchen),300*60000);
   assert.equal(duration(...span('2026-12-02'),salle),240*60000);

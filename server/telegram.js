@@ -1,5 +1,6 @@
-import { applyAction, batchDescription, commandHelp, parseBotCommand, renderPlanningPng } from "./whatsapp.js";
+import { applyActions, batchDescription, commandHelp, parseBotCommand, renderPlanningPng } from "./whatsapp.js";
 import { buildDailyDetailsPdf, buildDailyHoursPdf, previousParisDate } from "./reports.js";
+import {interpretTelegramText,llmEnabled,validateLlmCommands} from './telegram-llm.js';
 
 const apiUrl=method=>`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`;
 const admins=()=>new Set(String(process.env.TELEGRAM_ADMIN_IDS||"").split(",").map(value=>value.trim()).filter(Boolean));
@@ -48,10 +49,10 @@ const sendDocument=async(chatId,document,filename,caption,replyMarkup)=>{
   if(!response.ok||!result.ok)throw new Error(`Telegram sendDocument refusé: ${result.description||response.status}`);
 };
 
-const handleCommand=async(db,chatId,input)=>{
-  const owner=`telegram:${chatId}`;
-  if(!admins().has(String(chatId))){
-    await sendText(chatId,`Accès non autorisé. Votre identifiant Telegram est ${chatId}. Ajoutez-le à TELEGRAM_ADMIN_IDS sur le serveur.`);
+const handleCommand=async(db,chatId,input,senderId=chatId,translated=false)=>{
+  const owner=`telegram:${chatId}:${senderId}`;
+  if(!admins().has(String(senderId))){
+    await sendText(chatId,`Accès non autorisé. Votre identifiant Telegram est ${senderId}. Ajoutez-le à TELEGRAM_ADMIN_IDS sur le serveur.`);
     return;
   }
   db.prepare("DELETE FROM whatsapp_pending_actions WHERE expires_at<=?").run(new Date().toISOString());
@@ -66,7 +67,15 @@ const handleCommand=async(db,chatId,input)=>{
     const people=db.prepare("SELECT first_name AS first,last_name AS last,role FROM employees WHERE active=1 ORDER BY first_name,last_name").all(),records=db.prepare("SELECT e.first_name||' '||e.last_name AS name,a.type,a.timestamp,a.work_date AS workDate,(SELECT MIN(sb.start_minutes) FROM schedule_blocks sb WHERE sb.employee_id=a.employee_id AND sb.work_date=a.work_date AND sb.service='matin') AS scheduledMorningStartMinutes,(SELECT MIN(sb.start_minutes) FROM schedule_blocks sb WHERE sb.employee_id=a.employee_id AND sb.work_date=a.work_date AND sb.service='soir') AS scheduledEveningStartMinutes FROM attendance a JOIN employees e ON e.id=a.employee_id WHERE a.work_date=? ORDER BY e.first_name,a.timestamp").all(reportDate),pdf=buildDailyHoursPdf(reportDate,people,records);
     return sendDocument(chatId,pdf,`heures-employes-${reportDate}.pdf`,`Heures des employés du ${reportDate.split("-").reverse().join("/")}`,menu());
   }
-  const command=parseBotCommand(db,input);
+  let command=parseBotCommand(db,input);
+  const explicitHelp=/^(aide|help|commandes|menu)$/i.test(input.trim());
+  if(!translated&&llmEnabled()&&!explicitHelp&&['help','error'].includes(command.type)){
+    // Invalidate any older proposal before interpreting a new request.
+    db.prepare("DELETE FROM whatsapp_pending_actions WHERE phone_number=?").run(owner);
+    const plan=await interpretTelegramText(db,input);
+    if(plan?.commands){command=validateLlmCommands(db,plan.commands,parseBotCommand);if(command.type==='llm_view')return handleCommand(db,chatId,command.command,senderId,true)}
+    else if(plan)command=plan;
+  }
   if(command.type==="help")return sendText(chatId,`${commandHelp()}\n\nVous pouvez aussi utiliser les boutons ci-dessous.`,menu());
   if(command.type==="error")return sendText(chatId,command.message,menu());
   if(command.type==="cancel"){
@@ -77,7 +86,7 @@ const handleCommand=async(db,chatId,input)=>{
     const pending=db.prepare("SELECT payload FROM whatsapp_pending_actions WHERE phone_number=? AND expires_at>?").get(owner,new Date().toISOString());
     if(!pending)return sendText(chatId,"Aucune modification en attente.",menu());
     const saved=JSON.parse(pending.payload),actions=Array.isArray(saved)?saved:[saved];
-    for(const action of actions)applyAction(db,owner,action);
+    applyActions(db,owner,actions);
     return sendText(chatId,`✅ ${actions.length} service${actions.length>1?"s":""} enregistré${actions.length>1?"s":""}.\n\n${batchDescription(actions)}`,menu());
   }
   if(command.type==="planning"){
@@ -105,5 +114,7 @@ export const createTelegramHandler=({db,json})=>async(req,res)=>{
   if(callback?.id)telegramCall("answerCallbackQuery",{callback_query_id:callback.id}).catch(console.error);
   const text=commands[callback?.data]||message?.text;
   if(!text)return;
-  handleCommand(db,chatId,text.replace(/^\/start(?:@\w+)?$/i,"aide")).catch(error=>{console.error("Erreur bot Telegram:",error);sendText(chatId,"Une erreur est survenue. Réessayez ou contactez l’administrateur.").catch(console.error)});
+  const senderId=callback?.from?.id??message?.from?.id;
+  if(!senderId)return;
+  handleCommand(db,chatId,text.replace(/^\/start(?:@\w+)?$/i,"aide"),senderId).catch(error=>{console.error("Erreur bot Telegram:",error.message);sendText(chatId,"Demande non exécutée : "+(error.message||"réessayez ou utilisez une commande classique."),menu()).catch(()=>{})});
 };

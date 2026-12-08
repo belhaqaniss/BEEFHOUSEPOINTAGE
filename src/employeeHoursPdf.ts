@@ -122,7 +122,7 @@ export function buildEmployeeHoursPdf(employee: EmployeeName, report: EmployeeMo
   stream += text(left, y - 20, 8.7, "A noter", true);
   stream += text(left, y - 35, 7.5, "Services sans depart non comptes. Un jour sans pointage n'est pas une preuve d'absence.", false, "0.39 0.42 0.46");
   stream += text(left, y - 49, 7.5, "Depuis le 01/11/2026 : departs plafonnes a 00:00 ; ven/dim 00:30 ; sam 01:00. Pointages d'origine conserves.", false, "0.39 0.42 0.46");
-  stream += text(left, y - 63, 7.5, "Cuisine : mar/mer jusqu'a 01:00 depuis le 01/12/2026, sauf exception individuelle.", false, "0.39 0.42 0.46");
+  stream += text(left, y - 63, 7.5, "Cuisine : mar/mer jusqu'a 01:00 depuis le 01/11/2026, sauf exception individuelle.", false, "0.39 0.42 0.46");
   pages.push(stream);
   const finished = pages.map((content, index) => content + line(left, 51, right, 51) +
     text(left, 38, 7, "Source : pointage BEEF HOUSE. Document de controle, non bulletin de paie.", false, "0.39 0.42 0.46") +

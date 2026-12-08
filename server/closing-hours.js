@@ -1,6 +1,6 @@
 const parisParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 export const CLOSING_POLICY_START='2026-11-01';
-export const KITCHEN_CLOSING_POLICY_START='2026-12-01';
+export const KITCHEN_CLOSING_POLICY_START='2026-11-01';
 const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const exceptionalEmployees=[{id:433,name:'walid belhaniche'},{id:441,name:'houssem soumar'}];
 const isExceptional=(workDate,employee)=>workDate==='2026-12-01'&&exceptionalEmployees.some(person=>{
