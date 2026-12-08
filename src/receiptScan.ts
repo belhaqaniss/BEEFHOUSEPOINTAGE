@@ -100,6 +100,12 @@ export function detectReceipt(img:Pixels):Quad|null{
   return quad.map(p=>({x:Math.min(img.width,Math.max(0,p.x/scale)),y:Math.min(img.height,Math.max(0,p.y/scale))})) as Quad;
 }
 
+// Caméra en direct : lisse le cadre d'une image à l'autre pour qu'il ne tremble pas.
+export const smoothQuad=(previous:Quad|null,next:Quad,keep=.6):Quad=>previous?previous.map((p,i)=>({x:p.x*keep+next[i].x*(1-keep),y:p.y*keep+next[i].y*(1-keep)})) as Quad:next;
+// Plus grand déplacement d'un coin, rapporté à la diagonale de l'image (0 = immobile).
+export const quadShift=(a:Quad,b:Quad,width:number,height:number)=>Math.max(...a.map((p,i)=>Math.hypot(p.x-b[i].x,p.y-b[i].y)))/Math.hypot(width,height);
+export const scaleQuad=(q:Quad,sx:number,sy:number):Quad=>q.map(p=>({x:p.x*sx,y:p.y*sy})) as Quad;
+
 export const defaultQuad=(width:number,height:number):Quad=>{const mx=width*.08,my=height*.08;return [{x:mx,y:my},{x:width-mx,y:my},{x:width-mx,y:height-my},{x:mx,y:height-my}]};
 
 // Matrice qui envoie le rectangle de sortie (0..w, 0..h) sur le quadrilatère de la photo.

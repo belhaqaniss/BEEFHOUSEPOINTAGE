@@ -65,3 +65,26 @@ main .daily-entry-list .receipt-link,main .daily-entry-list .receipt-link:hover{
 .receipt-scanner>header strong>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .receipt-scanner>header>span{flex:none}
 @media(max-width:600px){.receipt-scanner .receipt-label{display:none}.receipt-scanner>header a.ghost{padding:10px 12px}}
+
+/* Caméra en direct */
+.receipt-live video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:6px;background:#000}
+.receipt-live polygon{transition:stroke .2s,fill .2s}
+.receipt-live polygon.steady{stroke:#3ddc84;fill:rgba(61,220,132,.12)}
+.receipt-hint.live{background:rgba(255,255,255,.1);color:#e9e6df}
+.receipt-flash{position:absolute;inset:0;border-radius:6px;background:#fff;animation:receipt-flash .35s ease-out forwards;pointer-events:none}
+@keyframes receipt-flash{from{opacity:.9}to{opacity:0}}
+.receipt-scanner>footer.receipt-camera-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.receipt-camera-controls>.ghost{justify-self:start}
+.receipt-camera-options{justify-self:end;display:inline-flex;gap:8px}
+.receipt-scanner .receipt-auto[aria-pressed=true]{background:#fff;color:#161514!important;border-color:#fff}
+.receipt-scanner .receipt-camera-options .ghost[aria-pressed=true]:not(.receipt-auto){background:#ffe0a1;color:#161514!important;border-color:#ffe0a1}
+.receipt-scanner button.receipt-shutter{position:relative;width:72px;height:72px;min-height:72px;padding:0;border:0;border-radius:50%;background:transparent}
+.receipt-shutter svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.receipt-shutter circle{fill:none;stroke-width:4}
+.receipt-shutter .track{stroke:rgba(255,255,255,.35)}
+.receipt-shutter .ring{stroke:#3ddc84;transition:stroke-dashoffset .14s linear}
+.receipt-shutter>span{position:absolute;inset:10px;border-radius:50%;background:#fff;transition:transform .1s}
+.receipt-shutter:active>span{transform:scale(.9)}
+@media(max-width:600px){.receipt-scanner>footer.receipt-camera-controls>button.receipt-shutter{flex:none}}
+/* Le pied de page de l'appli stylise footer>span (séparateur, masqué sur mobile) : on l'annule ici */
+.receipt-scanner>footer>span.receipt-camera-options{display:inline-flex!important;border:0!important;padding:0!important;margin:0!important;font-size:inherit!important;color:inherit!important}

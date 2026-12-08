@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {detectReceipt,warpReceipt,enhanceReceipt,outputSize,quadArea} from './receiptScan.ts';
+import {detectReceipt,warpReceipt,enhanceReceipt,outputSize,quadArea,smoothQuad,quadShift,scaleQuad} from './receiptScan.ts';
 
 // Photo de synthèse : fond sombre irrégulier, feuille blanche inclinée avec des lignes de texte.
 function photo(width,height,corners,{bg=70,paper=225}={}){
@@ -36,4 +36,20 @@ test('straightens and cleans the receipt',()=>{
   let white=0;for(let i=0;i<flat.data.length;i+=4)if(flat.data[i]>235)white++;
   assert.ok(white/(size.width*size.height)>.6,'le fond du reçu doit ressortir blanc');
   assert.ok(quadArea(corners)>0);
+});
+
+test('live camera frame: steadies the frame and measures movement',()=>{
+  const a=[{x:0,y:0},{x:100,y:0},{x:100,y:200},{x:0,y:200}],b=a.map(p=>({x:p.x+10,y:p.y}));
+  assert.deepEqual(smoothQuad(null,a),a);
+  assert.equal(smoothQuad(a,b,.6)[0].x,4);
+  assert.equal(quadShift(a,a,300,400),0);
+  assert.ok(Math.abs(quadShift(a,b,300,400)-10/500)<1e-9);
+  assert.deepEqual(scaleQuad(a,2,.5)[2],{x:200,y:100});
+});
+
+test('detection is fast enough for a live preview frame',()=>{
+  const corners=[{x:90,y:40},{x:230,y:55},{x:215,y:300},{x:70,y:285}];
+  const frame=photo(240,320,corners);const t=performance.now();for(let i=0;i<10;i++)detectReceipt(frame);
+  const each=(performance.now()-t)/10;assert.ok(each<60,`${each.toFixed(1)} ms par image`);
+  assert.ok(detectReceipt(frame));
 });
