@@ -15,7 +15,7 @@
     "test:reports": "node --test server/reports.test.js",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node --test server/*.test.js"
+    "test": "node --test server/*.test.js src/receiptScan.test.mjs"
   },
   "dependencies": {
     "@types/react": "^19.2.18",

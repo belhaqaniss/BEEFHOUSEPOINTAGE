@@ -4,6 +4,7 @@ import {monthlySnapshot} from './monthly-snapshot.js';
 import {setEmployeeArchived} from './employee-archive.js';
 import { createServer } from "node:http";
 import {createDailyServices} from './daily-services.js';
+import {createReceipts,checkReceiptId} from './receipts.js';
 import {loadSharedEmployeeHours} from './shared-employee-hours.js';
 import { canEditBrunch, createBrunchStore } from "./brunch.js";
 import { DatabaseSync } from "node:sqlite";
@@ -90,6 +91,7 @@ const financialColumns=db.prepare("PRAGMA table_info(financial_entries)").all();
 if(!financialColumns.some(column=>column.name==="source_detail"))db.exec("ALTER TABLE financial_entries ADD COLUMN source_detail INTEGER NOT NULL DEFAULT 0");
 const scheduleColumns=db.prepare("PRAGMA table_info(schedule_blocks)").all();
 const dailyServices=createDailyServices(db);
+const receipts=createReceipts(db);
 if(!scheduleColumns.some(column=>column.name==="service")){db.exec("ALTER TABLE schedule_blocks ADD COLUMN service TEXT NOT NULL DEFAULT 'matin'");db.exec("UPDATE schedule_blocks SET service=CASE WHEN start_minutes>=1020 THEN 'soir' ELSE 'matin' END");}
 const attendanceColumns=db.prepare("PRAGMA table_info(attendance)").all();
 if(!attendanceColumns.some(column=>column.name==="service")){
@@ -216,6 +218,12 @@ const server = createServer(async (req, res) => {
     if(['reservationDashboard','saveReservationSettings','setReservationStatus'].includes(data.action))return json(res,200,await handleReservations(requireAdmin(req),mainRestaurant.id,data));
     if(data.action==='dailyServices'){
       requireNonResponsableAdmin(req);return json(res,200,{success:true,services:dailyServices.get(String(data.workDate||''))});
+    }
+    if(data.action==='uploadReceipt'){
+      const current=requireOperationalAdmin(req);return json(res,200,{success:true,...receipts.upload(current,data)});
+    }
+    if(data.action==='receiptImage'){
+      requireNonResponsableAdmin(req);return json(res,200,{success:true,...receipts.image(data.id)});
     }
     if(data.action==='saveDailyService'){
       const current=requireOperationalAdmin(req);return json(res,200,{success:true,...dailyServices.save(current,data)});
@@ -435,8 +443,8 @@ const server = createServer(async (req, res) => {
       try {
         db.prepare("INSERT INTO daily_details(work_date,cashier_morning,cashier_evening,fdc_morning,fdc_evening,fdc_final,cb_amount,cash_amount,total_amount,created_by) VALUES(?,?,?,?,?,?,?,?,?,?)").run(workDate,String(data.cashierMorning||""),String(data.cashierEvening||""),String(data.fdcMorning||""),String(data.fdcEvening||""),String(data.fdcFinal||""),String(data.cbAmount||""),String(data.cashAmount||""),String(data.totalAmount||""),current.id);
         db.prepare("DELETE FROM financial_entries WHERE entry_date=? AND source_detail=1").run(workDate);
-        const insert=db.prepare("INSERT INTO financial_entries(entry_date,kind,label,amount_cents,note,source_detail,created_by,detail_service) VALUES(?,?,?,?,?,1,?,?)");
-        for(const entry of entries){const label=String(entry.label||"").trim(),amount=Number(entry.amount),kind=["depense","offert","erreur"].includes(entry.kind)?entry.kind:"depense";if(label&&Number.isFinite(amount)&&amount>=0)insert.run(workDate,kind,label,Math.round(amount*100),String(entry.note||"").trim(),current.id,['matin','soir'].includes(entry.service)?entry.service:'');}
+        const insert=db.prepare("INSERT INTO financial_entries(entry_date,kind,label,amount_cents,note,source_detail,created_by,detail_service,receipt_id) VALUES(?,?,?,?,?,1,?,?,?)");
+        for(const entry of entries){const label=String(entry.label||"").trim(),amount=Number(entry.amount),kind=["depense","offert","erreur"].includes(entry.kind)?entry.kind:"depense";if(label&&Number.isFinite(amount)&&amount>=0)insert.run(workDate,kind,label,Math.round(amount*100),String(entry.note||"").trim(),current.id,['matin','soir'].includes(entry.service)?entry.service:'',kind==="depense"?checkReceiptId(db,entry.receiptId,workDate):'');}
         db.exec("COMMIT");
       } catch(error){db.exec("ROLLBACK");throw error;}
       return json(res,200,{success:true});
@@ -444,7 +452,7 @@ const server = createServer(async (req, res) => {
     if (data.action === "dailyDetails") {
       requireNonResponsableAdmin(req);const workDate=String(data.workDate||"");
       const detail=db.prepare("SELECT id,work_date AS workDate,cashier_morning AS cashierMorning,cashier_evening AS cashierEvening,fdc_morning AS fdcMorning,fdc_evening AS fdcEvening,fdc_final AS fdcFinal,cb_amount AS cbAmount,cash_amount AS cashAmount,total_amount AS totalAmount,created_at AS createdAt FROM daily_details WHERE work_date=? ORDER BY id DESC LIMIT 1").get(workDate)||null;
-      const entries=db.prepare("SELECT id,kind,label,amount_cents/100.0 AS amount,note,detail_service AS service FROM financial_entries WHERE entry_date=? AND source_detail=1 ORDER BY kind,id").all(workDate);
+      const entries=db.prepare("SELECT id,kind,label,amount_cents/100.0 AS amount,note,detail_service AS service,receipt_id AS receiptId FROM financial_entries WHERE entry_date=? AND source_detail=1 ORDER BY kind,id").all(workDate);
       return json(res,200,{success:true,detail,entries});
     }
     if (data.action === "orderSplits") {
@@ -574,7 +582,7 @@ const server = createServer(async (req, res) => {
       const expenseCents=financialTotals.find(row=>row.kind==="depense")?.cents||0,offeredCents=financialTotals.find(row=>row.kind==="offert")?.cents||0,errorCents=financialTotals.find(row=>row.kind==="erreur")?.cents||0;
       const financialDays=[];
       for(let offset=6;offset>=0;offset--){const date=new Date(`${today}T12:00:00`);date.setDate(date.getDate()-offset);const key=date.toISOString().slice(0,10);const totals=db.prepare("SELECT kind,COALESCE(SUM(amount_cents),0) AS cents FROM financial_entries WHERE entry_date=? GROUP BY kind").all(key);financialDays.push({date:key,depense:(totals.find(row=>row.kind==="depense")?.cents||0)/100,offert:(totals.find(row=>row.kind==="offert")?.cents||0)/100});}
-      const financialRecent=db.prepare("SELECT f.id,f.entry_date AS date,f.kind,f.label,f.amount_cents/100.0 AS amount,f.note,COALESCE(a.username,'Compte supprimé') AS createdBy FROM financial_entries f LEFT JOIN admins a ON a.id=f.created_by ORDER BY f.entry_date DESC,f.id DESC").all();
+      const financialRecent=db.prepare("SELECT f.id,f.entry_date AS date,f.kind,f.label,f.amount_cents/100.0 AS amount,f.note,f.receipt_id AS receiptId,COALESCE(a.username,'Compte supprimé') AS createdBy FROM financial_entries f LEFT JOIN admins a ON a.id=f.created_by ORDER BY f.entry_date DESC,f.id DESC").all();
       return json(res,200,{success:true,canEditBrunch:brunchAccess,canManageReservations:canManageReservations(requireSuperAdmin(req),mainRestaurant.id),stats,recent,admins,employees:allEmployees,leaveRequests,financial:{month,expenseTotal:expenseCents/100,offeredTotal:offeredCents/100,errorTotal:errorCents/100,days:financialDays,recent:financialRecent}});
     }
     if(data.action==="reviewLeaveRequest"){

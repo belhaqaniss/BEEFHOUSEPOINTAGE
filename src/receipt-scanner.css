@@ -1,0 +1,67 @@
+/* Scanner de reçus : fenêtre plein écran sombre, pour bien voir la feuille */
+.receipt-scanner{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:#161514;color:#fff;font-family:inherit}
+.receipt-scanner.viewer{background:rgba(22,21,20,.94)}
+.receipt-scanner>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.receipt-scanner>header strong{display:inline-flex;align-items:center;gap:10px;font-size:15px}
+.receipt-scanner>header>span{display:inline-flex;gap:8px}
+.receipt-scanner .ico{width:18px;height:18px}
+.receipt-scanner button,.receipt-scanner a.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
+.receipt-scanner .ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.28)}
+.receipt-scanner .ghost:hover{background:rgba(255,255,255,.08)}
+.receipt-scanner .primary-action{background:#d62323;color:#fff;border:1px solid #d62323}
+.receipt-scanner .primary-action:hover{background:#b01b1b}
+.receipt-scanner button:disabled{opacity:.5;cursor:wait}
+.receipt-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto}
+.receipt-pick{max-width:360px;display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:center}
+.receipt-pick-icon{width:64px;height:64px;margin:0 auto 4px;display:grid;place-items:center;border-radius:16px;background:rgba(214,35,35,.16);color:#ff6b6b}
+.receipt-pick-icon .ico{width:32px;height:32px}
+.receipt-pick h3{margin:0;font-size:20px;color:#fff}
+.receipt-pick p{margin:0 0 8px;color:#c9c5bc;font-size:14px;line-height:1.5}
+.receipt-hint{margin:0;padding:8px 12px;border-radius:10px;font-size:13px;text-align:center}
+.receipt-hint.ok{background:rgba(47,122,79,.25);color:#b9ecc9}
+.receipt-hint.warn{background:rgba(226,176,74,.2);color:#ffe0a1}
+.receipt-crop{position:relative;max-width:100%;touch-action:none;user-select:none}
+.receipt-crop img,.receipt-crop svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.receipt-crop img{object-fit:fill;border-radius:6px}
+.receipt-crop .shade{fill:rgba(0,0,0,.5)}
+.receipt-crop polygon{fill:rgba(214,35,35,.08);stroke:#ff4d4d;stroke-width:3;vector-effect:non-scaling-stroke}
+.receipt-crop circle{fill:#fff;fill-opacity:.9;stroke:#d62323;stroke-width:3;vector-effect:non-scaling-stroke;cursor:grab}
+.receipt-mode{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.08)}
+.receipt-mode button{min-height:36px;padding:6px 14px;border:0;background:transparent;color:#c9c5bc;font-size:13px}
+.receipt-mode button[aria-pressed=true]{background:#fff;color:#161514}
+.receipt-result{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.receipt-result img{max-width:100%;max-height:calc(100dvh - 190px);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#fff}
+.receipt-busy{margin:0;color:#c9c5bc;font-size:14px}
+.receipt-error{margin:0;padding:10px 14px;border-radius:10px;background:rgba(214,35,35,.2);color:#ffb3b3;font-size:14px}
+.receipt-scanner>footer{display:flex;gap:10px;justify-content:flex-end;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12)}
+@media(max-width:600px){.receipt-scanner>footer>button{flex:1}}
+
+/* Bouton et pastille dans le détail journalier */
+.receipt-attach{display:flex;align-items:center;grid-column:1/-1}
+.receipt-attach .ico{width:16px;height:16px}
+main .receipt-attach .receipt-scan-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;padding:10px 12px;border:1.5px dashed #d62323;border-radius:10px;background:#fdeceb;color:#b01b1b;font-weight:700;font-size:13px;cursor:pointer}
+main .receipt-attach .receipt-scan-button:hover{background:#fbdcda}
+.receipt-chip{display:inline-flex;align-items:stretch;border-radius:10px;overflow:hidden;border:1px solid #b9e2c7;background:#e4f4ea}
+main .receipt-chip button{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:0;border-radius:0;background:transparent;color:#2f7a4f;font-weight:700;font-size:13px;cursor:pointer}
+main .receipt-chip button+button{border-left:1px solid #b9e2c7;padding:8px 10px}
+main .receipt-chip button:hover{background:#d4eedd}
+main .receipt-open{display:inline-flex;align-items:center;justify-content:center;padding:6px;border:1px solid #b9e2c7;border-radius:8px;background:#e4f4ea;color:#2f7a4f;cursor:pointer}
+main .receipt-open .ico{width:16px;height:16px}
+main .daily-entry-list .receipt-link{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:0;border:0;background:none;color:#2f7a4f;font-weight:700;font-size:inherit;cursor:pointer;text-decoration:underline}
+main .daily-entry-list .receipt-link .ico{width:13px;height:13px}
+/* Les boutons du détail journalier sont forcés en rouge plein : le scan garde son style pointillé, le reçu joint reste vert. */
+main .receipt-attach button.receipt-scan-button{background:#fdeceb!important;color:#b01b1b!important;border:1.5px dashed #d62323!important}
+main .receipt-attach button.receipt-scan-button:hover{background:#fbdcda!important}
+main .receipt-attach .receipt-chip button,main .receipt-attach .receipt-chip button:hover{background:transparent!important;color:#2f7a4f!important;border-color:#b9e2c7!important}
+main .receipt-attach .receipt-chip button:hover{background:#d4eedd!important}
+main button.receipt-open.receipt-open,main button.receipt-open.receipt-open:hover{background:#e4f4ea!important;color:#2f7a4f!important;border:1px solid #b9e2c7!important;padding:6px!important}
+main .daily-entry-list .receipt-link,main .daily-entry-list .receipt-link:hover{background:none!important;color:#2f7a4f!important;border:0!important;padding:0!important}
+/* Neutralise les styles globaux des balises header et footer de l'application */
+.receipt-scanner>header,.receipt-scanner>footer{background:transparent!important;color:#fff!important;height:auto!important;min-height:0!important;margin:0!important;position:static!important;box-shadow:none!important;max-width:none!important;width:auto!important}
+.receipt-scanner>footer{border-top:1px solid rgba(255,255,255,.12)!important;border-bottom:0!important}
+.receipt-scanner>header{border-bottom:1px solid rgba(255,255,255,.12)!important;border-top:0!important}
+.receipt-scanner .ghost,.receipt-scanner .ghost:hover{color:#fff!important}
+.receipt-scanner>header strong{min-width:0}
+.receipt-scanner>header strong>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.receipt-scanner>header>span{flex:none}
+@media(max-width:600px){.receipt-scanner .receipt-label{display:none}.receipt-scanner>header a.ghost{padding:10px 12px}}
