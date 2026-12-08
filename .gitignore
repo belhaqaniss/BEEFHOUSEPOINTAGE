@@ -3,3 +3,13 @@ dist
 .env
 server/data/
 .npm-cache/
+python-llm/.venv/
+python-llm/models/
+python-llm/__pycache__/
+python-llm/data/
+python-llm/.tmp/
+*.tsbuildinfo
+tmp/
+output/
+*.sqlite
+*.sqlite-*

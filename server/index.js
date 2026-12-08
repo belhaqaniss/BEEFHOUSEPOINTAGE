@@ -121,21 +121,28 @@ const ensureEmployeeAccount=employeeId=>{
 const syncEmployeeAccounts=()=>db.prepare("SELECT id FROM employees WHERE active=1 ORDER BY id").all().forEach(employee=>ensureEmployeeAccount(employee.id));
 db.prepare("INSERT OR IGNORE INTO restaurants(name,slug,address) VALUES(?,?,?)").run("BEEF HOUSE","beef-house","");
 const mainRestaurant=db.prepare("SELECT id FROM restaurants WHERE slug='beef-house'").get();
-const seedAdminAccount = (username, password, role) => {
+// Mot de passe initial : variable d'environnement, sinon mot de passe aléatoire affiché une seule fois dans les logs.
+const initialPassword = (envName, username) => {
+  const fromEnv = String(process.env[envName] || "").trim();
+  if (fromEnv) return fromEnv;
+  const generated = randomBytes(9).toString("base64url");
+  console.warn(`[sécurité] Compte « ${username} » créé avec le mot de passe : ${generated} (définissez ${envName} pour le choisir).`);
+  return generated;
+};
+const seedAdminAccount = (username, envName, role) => {
   const existing = db.prepare("SELECT id FROM admins WHERE username = ?").get(username);
   if (existing) { db.prepare("UPDATE admins SET role=? WHERE id=?").run(role, existing.id); return; }
-  const salt = randomBytes(16).toString("hex");
+  const password = initialPassword(envName, username), salt = randomBytes(16).toString("hex");
   db.prepare("INSERT INTO admins(username,password_hash,password_salt,role) VALUES(?,?,?,?)").run(username, hashPassword(password, salt), salt, role);
 };
 const seedEmployees = () => {
   const insert = db.prepare("INSERT OR IGNORE INTO employees(first_name,last_name,role,color) VALUES(?,?,?,?)");
   [["Sarah","Petit","Accueil","pink"],["Aniss","Belhaq","Salle","blue"]].forEach(row => insert.run(...row));
 };
-seedAdminAccount("admin", "admin", "admin");
-seedAdminAccount("superadmin", "superadmin", "superadmin");
-seedAdminAccount("mehdifanis2006@gmail.com", "1234", "responsable");
+seedAdminAccount("admin", "ADMIN_INITIAL_PASSWORD", "admin");
+seedAdminAccount("superadmin", "SUPERADMIN_INITIAL_PASSWORD", "superadmin");
 db.prepare("UPDATE admins SET restaurant_id=? WHERE restaurant_id IS NULL").run(mainRestaurant.id);
-const seedHyperAdmin=()=>{if(db.prepare("SELECT id FROM hyper_admins WHERE username='hyperadmin'").get())return;const salt=randomBytes(16).toString("hex");db.prepare("INSERT INTO hyper_admins(username,password_hash,password_salt) VALUES(?,?,?)").run("hyperadmin",hashPassword("hyperadmin",salt),salt)};
+const seedHyperAdmin=()=>{if(db.prepare("SELECT id FROM hyper_admins WHERE username='hyperadmin'").get())return;const salt=randomBytes(16).toString("hex");db.prepare("INSERT INTO hyper_admins(username,password_hash,password_salt) VALUES(?,?,?)").run("hyperadmin",hashPassword(initialPassword("HYPERADMIN_INITIAL_PASSWORD","hyperadmin"),salt),salt)};
 seedHyperAdmin();
 seedEmployees();
 syncEmployeeAccounts();
