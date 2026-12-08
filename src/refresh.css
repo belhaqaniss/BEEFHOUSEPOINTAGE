@@ -88,3 +88,76 @@ main .monthly-hours-summary>div.grand{background:var(--night);border-color:var(-
 main .monthly-hours-summary>div.grand span{color:#d8d5cd}
 main .monthly-hours-summary>div.grand strong{color:#fff}
 main .shell>nav::-webkit-scrollbar,main .super-section-nav::-webkit-scrollbar{display:none}
+
+/* Onglet Réservations : mêmes couleurs que le reste de l'admin */
+main .reservations-manager{color:var(--ink)}
+main .reservations-manager>header{align-items:flex-end;margin:4px 0 18px;padding:0;border:0;background:none;min-height:0;height:auto;position:static}
+main .reservations-manager>header h2{font-size:22px;margin:0 0 4px}
+main .reservations-manager>header .muted{margin:0;font-size:13px}
+main .reservations-manager a.client-link{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;font-size:13px;text-decoration:none;box-shadow:var(--shadow)}
+main .reservations-manager a.client-link:hover{border-color:var(--brand);color:var(--brand)}
+main .reservations-manager .alert{background:#fff3d9;border:1px solid #f3dca6;border-radius:10px;color:#6b4a00}
+main .reservations-manager .muted,main .reservations-manager small{color:var(--muted)}
+
+main .reservations-manager .stats{gap:14px}
+main .reservations-manager .stats>div{display:grid;grid-template-columns:40px 1fr;column-gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+main .reservations-manager .stats>div>b{grid-row:span 2;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:var(--brand-soft);color:var(--brand)}
+main .reservations-manager .stats>div>b .ico{width:20px;height:20px}
+main .reservations-manager .stats strong{font-size:24px;line-height:1.1;color:var(--ink)}
+main .reservations-manager .stats span{font-size:13px;color:var(--muted)}
+main .reservations-manager .stats>.confirmed>b,main .reservations-manager .stats>.open>b{background:#e4f4ea;color:#2f7a4f}
+main .reservations-manager .stats>.closed>b{background:#efedea;color:var(--muted)}
+
+main .reservations-manager .tabs{display:inline-flex;gap:4px;padding:5px;margin:22px 0 6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+main .reservations-manager .tabs button,main .reservations-manager .tabs button[aria-pressed=false]{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:9px 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:600;font-size:13px}
+main .reservations-manager .tabs button:hover{background:#f3f1ec;color:var(--ink)}
+main .reservations-manager .tabs button[aria-pressed=true]{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(214,35,35,.25)}
+
+main .reservations-manager button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--brand);border-radius:10px;background:var(--brand);color:#fff;font-weight:700}
+main .reservations-manager button:not(:disabled):hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+main .reservations-manager button.secondary{background:var(--card);border-color:var(--line);color:var(--ink)}
+main .reservations-manager button.secondary:not(:disabled):hover{background:var(--card);border-color:var(--brand);color:var(--brand)}
+main .reservations-manager input,main .reservations-manager select,main .reservations-manager textarea{border-color:var(--line);color:var(--ink)}
+main .reservations-manager input:focus,main .reservations-manager select:focus,main .reservations-manager textarea:focus{border-color:var(--brand);outline:0;box-shadow:0 0 0 3px var(--brand-soft)}
+main .reservations-manager :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+main .reservations-manager .filters{margin:14px 0 8px;padding:6px 16px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+main .reservations-manager .filters>label{flex:1 1 200px;margin:8px 0 0}
+main .reservations-manager .count{font-size:13px;margin:0 2px}
+
+main .reservations-manager .card{border-color:var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+main .reservations-manager .booking{border-left:4px solid #e2b04a;background:var(--card)}
+main .reservations-manager .booking.confirmed{border-left-color:#2f7a4f}
+main .reservations-manager .booking.declined,main .reservations-manager .booking.cancelled{border-left-color:#b9b4ac}
+main .reservations-manager .booking.declined h2,main .reservations-manager .booking.cancelled h2{color:var(--muted)}
+main .reservations-manager .booking-top{align-items:flex-start}
+main .reservations-manager .booking h2{font-size:19px;margin:10px 0 6px}
+main .reservations-manager .booking .when{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;color:var(--muted);font-size:14px}
+main .reservations-manager .booking .when span{display:inline-flex;align-items:center;gap:6px}
+main .reservations-manager .booking .when strong{color:var(--ink)}
+main .reservations-manager .booking .when .ico{color:var(--brand)}
+main .reservations-manager .badge{background:#fff3d9;color:#8a5a00;font-weight:700;padding:5px 10px;border-radius:20px}
+main .reservations-manager .badge.confirmed{background:#e4f4ea;color:#2f7a4f}
+main .reservations-manager .badge.declined,main .reservations-manager .badge.cancelled{background:#efedea;color:var(--muted)}
+main .reservations-manager .contact{align-items:flex-start}
+main .reservations-manager .contact a{display:inline-flex;justify-content:flex-start;align-items:center;gap:8px;color:var(--ink);font-weight:600;text-decoration:none}
+main .reservations-manager .contact a .ico{color:var(--brand)}
+main .reservations-manager .contact a:hover{color:var(--brand)}
+main .reservations-manager .note{display:flex;gap:10px;margin:14px 0 8px;padding:12px 14px;background:#f7f5f1;border-radius:10px}
+main .reservations-manager .note>.ico{margin-top:2px;color:var(--muted)}
+main .reservations-manager .actions{margin:14px 0 0}
+
+main .reservations-manager .empty{padding:36px 24px}
+main .reservations-manager .empty>b{width:48px;height:48px;margin:0 auto 6px;display:grid;place-items:center;border-radius:12px;background:var(--brand-soft);color:var(--brand)}
+main .reservations-manager .empty>b .ico{width:24px;height:24px}
+main .reservations-manager .empty p{color:var(--muted)}
+
+main .reservations-manager .settings h2{font-size:20px;margin-top:0}
+main .reservations-manager .settings h3{font-size:15px;padding-top:20px;border-top:1px solid var(--line)}
+main .reservations-manager .reservation-email-editor details{background:#f7f5f1}
+@media(max-width:600px){
+  main .reservations-manager .stats{gap:10px}
+  main .reservations-manager .stats>div{padding:12px 14px}
+  main .reservations-manager .stats strong{font-size:20px}
+}
+main .reservations-manager input[type=checkbox]{accent-color:var(--brand)}
