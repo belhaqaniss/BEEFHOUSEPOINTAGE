@@ -176,3 +176,20 @@ main .reservations-manager .reservation-email-editor details{background:#f7f5f1}
 main .reservations-manager input[type=checkbox]{accent-color:var(--brand)}
 main .reservations-manager button.danger{margin-left:auto;background:transparent;border-color:transparent;color:var(--muted);font-weight:600}
 main .reservations-manager button.danger:not(:disabled):hover{background:var(--brand-soft);border-color:var(--brand-soft);color:var(--brand)}
+
+/* Finances : téléchargement du détail journalier */
+main .finance-daily-export{margin:0 20px 4px;padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;background:#faf8f4}
+main .finance-daily-export>.finance-daily-icon{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:10px;background:var(--brand-soft);color:var(--brand)}
+main .finance-daily-export>.finance-daily-icon .ico{width:20px;height:20px}
+main .finance-daily-export>div:not(.finance-daily-buttons){margin-right:auto;display:grid;gap:3px;min-width:180px}
+main .finance-daily-export strong{font-size:14px;color:var(--night)}
+main .finance-daily-export small{font-size:12px;color:#6f7480}
+main .finance-daily-export label{display:grid;gap:4px;font-size:11px;font-weight:700;color:#6f7480}
+main .finance-daily-export input{min-height:40px;padding:8px 10px;border:1px solid #dedfe4;background:#fff;font:inherit;font-size:14px;color:var(--night)}
+main .finance-daily-export .finance-daily-buttons{display:flex;gap:8px;align-self:flex-end}
+main .finance-daily-export .finance-daily-buttons button{min-height:40px;padding:0 14px;border:1px solid #d8d6d0;background:#fff;color:var(--night);font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+main .finance-daily-export .finance-daily-buttons button.day{background:var(--brand);border-color:var(--brand);color:#fff}
+main .finance-daily-export .finance-daily-buttons button:hover:not(:disabled){border-color:var(--night)}
+main .finance-daily-export .finance-daily-buttons button.day:hover:not(:disabled){background:var(--brand-dark);border-color:var(--brand-dark)}
+main .finance-daily-export .finance-daily-buttons button:disabled{opacity:.55;cursor:wait}
+@media(max-width:720px){main .finance-daily-export{margin:0 12px 4px;align-items:stretch}main .finance-daily-export>div:not(.finance-daily-buttons){min-width:0;flex:1}main .finance-daily-export label{flex:1 1 100%}main .finance-daily-export .finance-daily-buttons{flex:1 1 100%;flex-wrap:wrap}main .finance-daily-export .finance-daily-buttons button{flex:1}main .finance-daily-export .finance-daily-buttons button.day{flex:1 1 100%}}
