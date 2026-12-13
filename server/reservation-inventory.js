@@ -11,11 +11,19 @@ export function validateInventorySettings(s){
  const duration=s.durationMinutes??120;if(!Number.isInteger(duration)||duration<15||duration>720)fail('La durée doit être comprise entre 15 et 720 minutes.');
  const tables=inventory(s.tables??[]),events=s.events??[];
  if(!Array.isArray(events)||events.length>60)fail('Maximum 60 événements.');const dates=new Set(),ids=new Set();
- return {durationMinutes:duration,tables,events:events.map(e=>{if(!e||typeof e.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(e.id)||ids.has(e.id)||typeof e.name!=='string'||!e.name.trim()||e.name.length>100||!validDate(e.date)||dates.has(e.date)||typeof e.enabled!=='boolean'||!validTimes(e.slots)||!Number.isInteger(e.durationMinutes)||e.durationMinutes<15||e.durationMinutes>720)fail('Vérifiez le nom, la date unique, les horaires et la durée de chaque événement.');dates.add(e.date);ids.add(e.id);const tables=inventory(e.tables);if(e.enabled&&(!tables.length||!e.slots.length))fail('Un événement actif doit avoir des horaires et des tables.');return {id:e.id,name:e.name.trim(),date:e.date,enabled:e.enabled,slots:[...e.slots].sort(),durationMinutes:e.durationMinutes,tables};})};
+ return {durationMinutes:duration,tables,events:events.map(e=>{if(!e||typeof e.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(e.id)||ids.has(e.id)||typeof e.name!=='string'||!e.name.trim()||e.name.length>100||!validDate(e.date)||dates.has(e.date)||typeof e.enabled!=='boolean'||!validTimes(e.slots)||!Number.isInteger(e.durationMinutes)||e.durationMinutes<15||e.durationMinutes>720)fail('Vérifiez le nom, la date unique, les horaires et la durée de chaque événement.');dates.add(e.date);ids.add(e.id);const tables=inventory(e.tables);if(e.enabled&&(!tables.length||!e.slots.length))fail('Un événement actif doit avoir des horaires et des tables.');const min=e.minGuests??1,max=e.maxGuests;
+ if(!Number.isInteger(min)||min<1||min>100||(max!=null&&(!Number.isInteger(max)||max<min||max>100)))fail('Vérifiez les limites de personnes pour '+e.name+'.');
+ if(tables.length&&Math.max(min,max??1)>Math.max(...tables.map(t=>t.seats)))fail('Pour '+e.name+', les limites dépassent la plus grande table.');
+ return {minGuests:min,...(max==null?{}:{maxGuests:max}),id:e.id,name:e.name.trim(),date:e.date,enabled:e.enabled,slots:[...e.slots].sort(),durationMinutes:e.durationMinutes,tables};})};
+}
+export function eventLimits(s,e){
+ const minGuests=e.minGuests??1;
+ const largest=Math.max(0,...e.tables.map(t=>t.seats));
+ return {minGuests,maxGuests:Math.min(largest,e.maxGuests??Math.max(minGuests,s.maxGuests))};
 }
 export function scheduleForDate(s,date){
  const event=(s.events||[]).find(e=>e.enabled&&e.date===date);
- return {slots:event?event.slots:(s.slotsByDay[new Date(date+'T12:00:00Z').getUTCDay()]||[]),tables:event?event.tables:(s.tables||[]),durationMinutes:event?event.durationMinutes:(s.durationMinutes||120),event:event?{id:event.id,name:event.name,date:event.date}:null};
+ return {slots:event?event.slots:(s.slotsByDay[new Date(date+'T12:00:00Z').getUTCDay()]||[]),tables:event?event.tables:(s.tables||[]),durationMinutes:event?event.durationMinutes:(s.durationMinutes||120),event:event?{...eventLimits(s,event),id:event.id,name:event.name,date:event.date}:null};
 }
 const start=(date,time)=>Date.parse(date+'T'+time+':00Z')/60000;
 export function chooseTable(schedule,date,time,guests,bookings){

@@ -11,3 +11,18 @@ test('active event replaces usual schedule and tables, draft event does not',asy
 test('decline releases table; old unassigned bookings still consume a fitting table',async()=>{const {db,run,b}=fixture({tables:[{seats:2,count:1}]});try{const r=await submitBooking(b,'1',run,noMail);db.prepare('UPDATE bookings SET table_key=NULL WHERE id=?').run(r.id);assert.equal((await availability(tomorrow,2,run)).slots[1].available,false);db.prepare("UPDATE bookings SET status='declined' WHERE id=?").run(r.id);assert.equal((await availability(tomorrow,2,run)).slots[1].available,true);}finally{db.close();}});
 test('tables are separate and occupancy crossing midnight is respected',()=>{const s={tables:[{seats:4,count:2}],durationMinutes:120};assert.equal(chooseTable(s,tomorrow,'19:00',6,[]),null);const previous=new Date(Date.parse(tomorrow+'T12:00:00Z')-86400000).toISOString().slice(0,10);assert.equal(chooseTable({tables:[{seats:4,count:1}],durationMinutes:120},tomorrow,'00:30',2,[{id:'old',date:previous,time:'23:30',guests:2,tableKey:'4-1',duration:120}]),null);});
 test('inventory rejects duplicate table sizes, invalid events and excessive counts',()=>{const event={id:'nye',name:'Réveillon',date:tomorrow,enabled:true,slots:['21:00'],durationMinutes:180,tables:[{seats:6,count:1}]};for(const s of [{tables:[{seats:2,count:0}]},{tables:[{seats:2,count:1},{seats:2,count:2}]},{durationMinutes:0},{events:[{...event,date:'2027-02-30'}]},{events:[event,{...event,id:'other'}]},{events:[{...event,slots:['25:00']}]},{events:[{...event,tables:[]}]}])assert.throws(()=>validateInventorySettings(s),{status:400});assert.equal(validateInventorySettings({events:[event]}).events[0].name,'Réveillon');});
+test('event party limits override regular maximum on event date only',async()=>{
+ const event={id:'party',name:'Dîner',date:tomorrow,enabled:true,slots:['19:00'],durationMinutes:120,tables:[{seats:6,count:2}],minGuests:3,maxGuests:5};
+ const {db,b,run}=fixture({maxGuests:2,events:[event]});
+ try{
+  const pub=await publicSettings(run);assert.equal(pub.events[0].minGuests,3);assert.equal(pub.events[0].maxGuests,5);
+  for(const guests of [2,6]){
+   assert.equal((await availability(tomorrow,guests,run)).slots[0].available,false);
+   await assert.rejects(submitBooking({...b,time:'19:00',guests},'1',run,noMail),{status:400});
+  }
+  for(const guests of [3,5])await submitBooking({...b,time:'19:00',guests,email:guests+'@example.invalid'},'1',run,noMail);
+  for(const maxGuests of [2,7,3.5])assert.throws(()=>validateInventorySettings({events:[{...event,maxGuests}]}),{status:400});
+  const day=new Date(Date.now()+172800000).toISOString().slice(0,10);
+  assert.equal((await availability(day,3,run)).slots[0].available,false);
+ }finally{db.close();}
+});

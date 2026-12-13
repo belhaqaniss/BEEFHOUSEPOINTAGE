@@ -4,7 +4,7 @@ Les réglages sont conservés dans le JSON `settings` de la base de réservation
 
 - `tables`: tailles et quantités (`seats`, `count`), sans regroupement automatique.
 - `durationMinutes`: durée d’occupation habituelle, 120 minutes par défaut.
-- `events`: nom, date unique, activation, horaires, durée et tables. Un événement actif remplace toute la journée habituelle. Les limites générales de personnes, anticipation et ouverture restent applicables.
+- `events`: nom, date unique, activation, horaires, durée et tables. Un événement actif remplace toute la journée habituelle. Chaque événement accepte un minimum et un maximum de convives par demande. Le maximum explicite remplace la limite habituelle et doit tenir sur une seule table. Le délai et l’ouverture restent communs.
 - Sans tables habituelles, le mode historique de capacité par créneau est conservé.
 
 `GET /api/reservations/availability?date=YYYY-MM-DD&guests=2` retourne seulement les créneaux et leurs disponibilités, avec le nom de l’événement. Les données des clients ne sont jamais exposées.

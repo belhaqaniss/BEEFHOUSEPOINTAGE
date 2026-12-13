@@ -3,11 +3,11 @@ import {createHash,randomUUID} from 'node:crypto';
 import {isIP} from 'node:net';
 import {query} from './reservation-admin.js';
 import {initialSettings,validSlot} from './reservation-rules.js';
-import {scheduleForDate,chooseTable,validDate} from './reservation-inventory.js';
+import {eventLimits,scheduleForDate,chooseTable,validDate} from './reservation-inventory.js';
 import {insertBooking,insertTableBooking,inventorySnapshot} from './reservation-queries.js';
 const allowedOrigins=new Set(['https://menu.beefhouse-marseille.fr','https://reservation.beefhouse-marseille.fr','https://menubeefhouse.vercel.app',...(process.env.RESERVATIONS_PUBLIC_ORIGINS||'').split(',').filter(Boolean)]);
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
-export async function publicSettings(run=query){const {row}=await run('SELECT value FROM settings WHERE id=1');const s=row?JSON.parse(row.value):initialSettings;return {enabled:s.enabled,maxGuests:s.maxGuests,daysAhead:s.daysAhead,leadHours:s.leadHours,slotsByDay:s.slotsByDay,privacyContact:s.privacyContact,events:(s.events||[]).filter(e=>e.enabled).map(e=>({id:e.id,name:e.name,date:e.date}))};}
+export async function publicSettings(run=query){const {row}=await run('SELECT value FROM settings WHERE id=1');const s=row?JSON.parse(row.value):initialSettings;return {enabled:s.enabled,maxGuests:s.maxGuests,daysAhead:s.daysAhead,leadHours:s.leadHours,slotsByDay:s.slotsByDay,privacyContact:s.privacyContact,events:(s.events||[]).filter(e=>e.enabled).map(e=>({...eventLimits(s,e),id:e.id,name:e.name,date:e.date}))};}
 export async function availability(date,guests,run=query){
  if(!validDate(date)||!Number.isInteger(guests)||guests<1||guests>100)fail(400,'Date ou nombre de personnes invalide.');
  const {row}=await run('SELECT value FROM settings WHERE id=1');const s=row?JSON.parse(row.value):initialSettings,schedule=scheduleForDate(s,date);
