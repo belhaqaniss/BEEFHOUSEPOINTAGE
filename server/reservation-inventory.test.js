@@ -26,3 +26,32 @@ test('event party limits override regular maximum on event date only',async()=>{
   assert.equal((await availability(day,3,run)).slots[0].available,false);
  }finally{db.close();}
 });
+test('instant mode is server-controlled and sends only the stored status, with or without tables',async()=>{
+ for(const tables of [[],[{seats:2,count:1}]])for(const instantBooking of [false,true]){
+  const {db,b,run}=fixture({tables,instantBooking,capacity:2});
+  try{
+   const sent=[],send=async(_,status)=>{sent.push(status);return 'queued'};
+   const result=await submitBooking({...b,instantBooking:!instantBooking,status:'confirmed'},'ip',run,send);
+   const expected=instantBooking?'confirmed':'pending';
+   assert.equal(result.status,expected);
+   assert.equal(db.prepare('SELECT status FROM bookings').get().status,expected);
+   assert.equal((await publicSettings(run)).instantBooking,instantBooking);
+   await assert.rejects(submitBooking({...b,email:'second@example.invalid'},'other',run,send),{status:409});
+   assert.deepEqual(sent,[expected]);
+  }finally{db.close();}
+ }
+});
+test('switching instant mode preserves pending bookings and confirms new event bookings',async()=>{
+ const {handleReservations}=await import('./reservation-admin.js');
+ const {db,b,s,run}=fixture({privacyContact:'contact@example.invalid',events:[{id:'dinner',date:tomorrow,name:'Dîner',enabled:true,slots:['18:00'],durationMinutes:120,tables:[{seats:4,count:2}]}]});
+ try{
+  await submitBooking(b,'1',run,noMail);
+  const save=instantBooking=>handleReservations({role:'superadmin',restaurantId:1},1,{action:'saveReservationSettings',settings:{...s,instantBooking}},run);
+  await assert.rejects(save('false'),{status:400});
+  await save(true);
+  await submitBooking({...b,email:'next@example.invalid'},'2',run,noMail);
+  await save(false);
+  assert.deepEqual(db.prepare('SELECT status FROM bookings ORDER BY rowid').all().map(b=>b.status),['pending','confirmed']);
+  assert.equal((await publicSettings(run)).instantBooking,false);
+ }finally{db.close();}
+});

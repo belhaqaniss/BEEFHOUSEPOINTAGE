@@ -7,7 +7,7 @@ import {eventLimits,scheduleForDate,chooseTable,validDate} from './reservation-i
 import {insertBooking,insertTableBooking,inventorySnapshot} from './reservation-queries.js';
 const allowedOrigins=new Set(['https://menu.beefhouse-marseille.fr','https://reservation.beefhouse-marseille.fr','https://menubeefhouse.vercel.app',...(process.env.RESERVATIONS_PUBLIC_ORIGINS||'').split(',').filter(Boolean)]);
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
-export async function publicSettings(run=query){const {row}=await run('SELECT value FROM settings WHERE id=1');const s=row?JSON.parse(row.value):initialSettings;return {enabled:s.enabled,maxGuests:s.maxGuests,daysAhead:s.daysAhead,leadHours:s.leadHours,slotsByDay:s.slotsByDay,privacyContact:s.privacyContact,events:(s.events||[]).filter(e=>e.enabled).map(e=>({...eventLimits(s,e),id:e.id,name:e.name,date:e.date}))};}
+export async function publicSettings(run=query){const {row}=await run('SELECT value FROM settings WHERE id=1');const s=row?JSON.parse(row.value):initialSettings;return {instantBooking:s.instantBooking===true,enabled:s.enabled,maxGuests:s.maxGuests,daysAhead:s.daysAhead,leadHours:s.leadHours,slotsByDay:s.slotsByDay,privacyContact:s.privacyContact,events:(s.events||[]).filter(e=>e.enabled).map(e=>({...eventLimits(s,e),id:e.id,name:e.name,date:e.date}))};}
 export async function availability(date,guests,run=query){
  if(!validDate(date)||!Number.isInteger(guests)||guests<1||guests>100)fail(400,'Date ou nombre de personnes invalide.');
  const {row}=await run('SELECT value FROM settings WHERE id=1');const s=row?JSON.parse(row.value):initialSettings,schedule=scheduleForDate(s,date);
@@ -31,9 +31,10 @@ export async function submitBooking(b,ip,run=query,send=notifyBooking){
   }
  }else result=await run(insertBooking,[id,b.date,b.time,b.guests,name,email,phone,note,created,ipHash,b.date,b.time,b.guests,s.capacity,ipHash,since,email,b.date,b.time,row.value],'run');
  if(!result.meta?.changes)fail(409,'Ce créneau ne peut plus recevoir cette demande, ou une demande identique existe déjà. Choisissez un autre horaire ou contactez le restaurant.');
- const notification=await send({id,date:b.date,time:b.time,guests:b.guests,name,email,phone},'pending',s.emailTemplates).catch(()=>'failed');
+ const status=s.instantBooking===true?'confirmed':'pending';
+ const notification=await send({id,date:b.date,time:b.time,guests:b.guests,name,email,phone},status,s.emailTemplates).catch(()=>'failed');
  try{await run('UPDATE bookings SET notification=? WHERE id=?',[notification,id],'run');}catch{console.error('Reservation mail status could not be stored');}
- return {id,status:'pending'};
+ return {id,status};
 }
 export async function handlePublicReservations(req,res,url){
  const origin=req.headers.origin||'',allowed=allowedOrigins.has(origin);

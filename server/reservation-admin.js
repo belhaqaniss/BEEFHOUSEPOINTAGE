@@ -24,7 +24,8 @@ export async function handleReservations(admin,restaurantId,b,run=query,send=not
    const previous=oldConfig?JSON.parse(oldConfig.value):{};
    const inventory=validateInventorySettings({durationMinutes:s.durationMinutes??previous.durationMinutes,tables:s.tables??previous.tables,events:s.events??previous.events});
    if(s.enabled&&(!s.privacyContact||(!s.slotsByDay.some((d)=>d.length)&&!inventory.events.some(e=>e.enabled))))fail(400,'Renseignez au moins un créneau et un e-mail de contact avant d’ouvrir les réservations.');
-   const clean={...inventory,enabled:s.enabled,maxGuests:s.maxGuests,capacity:s.capacity,daysAhead:s.daysAhead,leadHours:s.leadHours,notificationEmail:s.notificationEmail,privacyContact:s.privacyContact,slotsByDay:s.slotsByDay};
+   if(s.instantBooking!==undefined&&typeof s.instantBooking!=='boolean')fail(400,'Mode de confirmation invalide.');
+   const clean={...inventory,instantBooking:s.instantBooking??(previous.instantBooking===true),enabled:s.enabled,maxGuests:s.maxGuests,capacity:s.capacity,daysAhead:s.daysAhead,leadHours:s.leadHours,notificationEmail:s.notificationEmail,privacyContact:s.privacyContact,slotsByDay:s.slotsByDay};
 
   if(s.emailTemplates!==undefined)clean.emailTemplates=validateEmailTemplates(s.emailTemplates);
   else {const {row}=await run('SELECT value FROM settings WHERE id=1');if(row){const previous=JSON.parse(row.value);if(previous.emailTemplates)clean.emailTemplates=previous.emailTemplates;}}
