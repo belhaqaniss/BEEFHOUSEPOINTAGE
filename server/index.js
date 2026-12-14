@@ -1,3 +1,4 @@
+import {handleCustomerCancellation} from './reservation-cancellation.js';
 import {handlePublicReservations} from './reservation-public.js';
 import {canManageReservations,canViewReservations,handleReservations} from './reservation-admin.js';
 import {monthlySnapshot} from './monthly-snapshot.js';
@@ -200,6 +201,7 @@ const telegram = createTelegramHandler({ db, json });
 
 const server = createServer(async (req, res) => {
   const reservationUrl=new URL(req.url,'http://server.internal');
+  if(reservationUrl.pathname==='/api/reservations/cancel')return handleCustomerCancellation(req,res,reservationUrl);
   if(reservationUrl.pathname==='/api/reservations'||reservationUrl.pathname==='/api/reservations/settings'||reservationUrl.pathname==='/api/reservations/availability')return handlePublicReservations(req,res,reservationUrl);
   if (req.method === "OPTIONS") return json(res, 204, {});
   const url = new URL(req.url, "http://server.internal");

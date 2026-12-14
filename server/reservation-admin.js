@@ -1,5 +1,6 @@
 import {validateInventorySettings} from './reservation-inventory.js';
 import {dashboardBookings} from './reservation-queries.js';
+import {cancellationLink} from './reservation-cancel-token.js';
 import {notifyBooking,mailReady} from './reservation-mail.js';
 import {defaultEmailTemplates,validateEmailTemplates} from './reservation-email-templates.js';
 import {initialSettings} from './reservation-defaults.js';
@@ -14,7 +15,7 @@ export async function handleReservations(admin,restaurantId,b,run=query,send=not
  if(!(b.action==='reservationDashboard'?canViewReservations(admin,restaurantId):canManageReservations(admin,restaurantId)))fail(403,'Réservé au superadmin de Beef House.');
  if(b.action==='reservationDashboard'){
   const [config,list]=await Promise.all([run('SELECT value FROM settings WHERE id=1'),run(dashboardBookings,[],'all')]);
-  return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results,emailTemplateDefaults:defaultEmailTemplates,mailReady:mailReady()};
+  return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results.map(booking=>({...booking,...(canManageReservations(admin,restaurantId)?{cancellationUrl:cancellationLink(booking)}:{})})),emailTemplateDefaults:defaultEmailTemplates,mailReady:mailReady()};
  }
  if(b.action==='saveReservationSettings'){
   const s=b.settings;

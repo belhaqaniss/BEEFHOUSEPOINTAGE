@@ -24,7 +24,7 @@ test('templates persist, survive old settings clients and reach status notificat
 });
 test('custom messages replace variables once without interpreting HTML or injecting headers',()=>{
  const m=bookingMessage({id:'R-42',date:'2027-01-15',time:'19:30',guests:2,name:'Camille\r\nBcc: other@example.invalid {heure}',email:'client@example.invalid'},'confirmed',custom());
- assert.ok(!/[\r\n]/.test(m.subject));assert.ok(m.subject.includes('{heure}'));assert.match(m.text,/19:30, 2 personnes/);assert.match(m.text,/R-42/);assert.equal(m.html,undefined);
+ assert.ok(!/[\r\n]/.test(m.subject));assert.ok(m.subject.includes('{heure}'));assert.match(m.text,/19:30, 2 personnes/);assert.match(m.text,/R-42/);assert.match(m.html,/19:30, 2 personnes/);assert.ok(!m.html.includes("<script>"));
 });
 test('invalid templates are rejected before saving',()=>{
  for(const value of [null,{},[],{...custom(),confirmed:{subject:'bad\nBcc: x',body:'texte'}},{...custom(),confirmed:{subject:'Bonjour',body:'{inconnu}'}},{...custom(),confirmed:{subject:'Bonjour',body:'x'.repeat(6001)}}])assert.throws(()=>validateEmailTemplates(value),{status:400});
