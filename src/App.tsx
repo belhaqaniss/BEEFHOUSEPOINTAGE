@@ -135,7 +135,7 @@ function AdminApp(){
       <div className="report-tools"><label>Date<input type="date" value={reportDate} onChange={e=>setReportDate(e.target.value)}/></label><button disabled={busy} onClick={downloadReport}>{busy?"Chargement…":<><Icon name="download"/>Télécharger le PDF</>}</button></div>
       <div className="report-table"><table><thead><tr><th>Employé</th><th>Début 1</th><th>Fin 1</th><th>MIDI</th><th>Début 2</th><th>Fin 2</th><th>SOIR</th><th>Total</th></tr></thead><tbody>{team.map(p=>{const s=summary(p);return <tr key={`${p.first}-${p.last}`}><td>{s.name}</td><td>{s.start1}</td><td>{s.end1}</td><td>{s.hours1.toFixed(2)}</td><td>{s.start2}</td><td>{s.end2}</td><td>{s.hours2.toFixed(2)}</td><td><b>{(s.hours1+s.hours2).toFixed(2)}</b></td></tr>})}</tbody></table></div>
     </section>
-   </div>:tab==="reservations"&&canViewReservations?<ReservationsManager readOnly/>:tab==="pourboire"?<TipDashboard/>:tab==="hyperadmin"?<HyperAdminDashboard/>:tab==="responsable"?<ResponsableDashboard request={api}/>:<SuperAdminDashboard/>}
+   </div>:tab==="reservations"&&canViewReservations?<ReservationsManager/>:tab==="pourboire"?<TipDashboard/>:tab==="hyperadmin"?<HyperAdminDashboard/>:tab==="responsable"?<ResponsableDashboard request={api}/>:<SuperAdminDashboard/>}
   </section><footer><b>BEEF HOUSE</b><span>Marseille · Registre de l’équipe</span></footer>
  </main>
 }

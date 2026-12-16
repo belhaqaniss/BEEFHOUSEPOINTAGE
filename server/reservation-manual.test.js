@@ -16,8 +16,8 @@ function fixture(extra={}){
  return {db,run,b,settings};
 }
 const noMail=async()=>{throw Error('Mail should not be sent');};
-test('only the Beef House superadmin can create a manual booking',async()=>{
- for(const user of [null,{role:'admin',restaurantId:1},{role:'superadmin',restaurantId:2},{role:'responsable',restaurantId:1}])await assert.rejects(handleReservations(user,1,{action:'createManualReservation'},()=>{throw Error('No storage access');}),{status:403});
+test('only Beef House admins and superadmins can create a manual booking',async()=>{
+ for(const user of [null,{role:'admin',restaurantId:2},{role:'superadmin',restaurantId:2},{role:'responsable',restaurantId:1}])await assert.rejects(handleReservations(user,1,{action:'createManualReservation'},()=>{throw Error('No storage access');}),{status:403});
 });
 test('manual phone booking confirms outside public schedule without email; retry is idempotent',async()=>{
  const {db,run,b}=fixture();try{
@@ -76,4 +76,10 @@ test('day dashboard filters in SQL beyond the latest thousand and sorts chronolo
   assert.equal((await handleReservations(admin,1,{action:'reservationDashboard',date:'2027-01-14'},run)).bookings.length,0);
   await assert.rejects(handleReservations(admin,1,{action:'reservationDashboard',date:'invalid'},run),{status:400});
  }finally{db.close();}
+});
+
+test('Beef House admin creates a manual reservation and receives its cancellation link',async()=>{
+ const {db,run,b}=fixture();const viewer={role:'admin',restaurantId:1},secret=process.env.RESERVATION_CANCEL_SECRET;process.env.RESERVATION_CANCEL_SECRET='admin-permission-test-only-32-characters';
+ try{const date=new Date(Date.now()+86400000).toISOString().slice(0,10);const created=await handleReservations(viewer,1,{...b,date},run,noMail);assert.equal(created.status,'confirmed');const dashboard=await handleReservations(viewer,1,{action:'reservationDashboard',date},run,noMail);assert.equal(dashboard.bookings.length,1);assert.ok(dashboard.bookings[0].cancellationUrl.includes('/api/reservations/cancel#'));assert.equal(dashboard.bookings[0].name,b.name);}
+ finally{db.close();if(secret===undefined)delete process.env.RESERVATION_CANCEL_SECRET;else process.env.RESERVATION_CANCEL_SECRET=secret;}
 });
