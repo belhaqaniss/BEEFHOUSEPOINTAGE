@@ -9,3 +9,11 @@ export const insertTableBooking=`INSERT INTO bookings(id,date,time,guests,name,e
  AND NOT EXISTS(SELECT 1 FROM bookings WHERE email=? AND date=? AND time=? AND status IN ('pending','confirmed'))
  AND EXISTS(SELECT 1 FROM settings WHERE id=1 AND value=?)`;
 export const dashboardBookings='SELECT id,date,time,guests,name,email,phone,note,status,created_at,notification,table_key,duration_minutes,event_name FROM bookings ORDER BY date DESC,time DESC LIMIT 1000';
+export const dashboardBookingsForDay='SELECT id,date,time,guests,name,email,phone,note,status,created_at,notification,table_key,duration_minutes,event_name FROM bookings WHERE date=? ORDER BY time ASC,created_at ASC,id ASC';
+export const insertManualBooking=`INSERT INTO bookings(id,date,time,guests,name,email,phone,note,status,created_at,ip_hash,notification,table_key,duration_minutes,event_name)
+ SELECT ?,?,?,?,?,?,?,?,'confirmed',?,'manual','not_requested',?,?,?
+ WHERE (SELECT COALESCE(group_concat(id,','),'') FROM (SELECT id ${activeRange} ORDER BY id))=?
+ AND (?=1 OR (SELECT COALESCE(SUM(guests),0) FROM bookings WHERE date=? AND time=? AND status IN ('pending','confirmed'))+?<=?)
+ AND NOT EXISTS(SELECT 1 FROM bookings WHERE id=?)
+ AND NOT EXISTS(SELECT 1 FROM bookings WHERE date=? AND time=? AND name=? AND phone=? AND status IN ('pending','confirmed'))
+ AND EXISTS(SELECT 1 FROM settings WHERE id=1 AND value=?)`;

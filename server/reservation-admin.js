@@ -1,6 +1,7 @@
-import {validateInventorySettings} from './reservation-inventory.js';
-import {dashboardBookings} from './reservation-queries.js';
 import {cancellationLink} from './reservation-cancel-token.js';
+import {validateInventorySettings,validDate} from './reservation-inventory.js';
+import {dashboardBookings,dashboardBookingsForDay} from './reservation-queries.js';
+import {createManualReservation} from './reservation-manual.js';
 import {notifyBooking,mailReady} from './reservation-mail.js';
 import {defaultEmailTemplates,validateEmailTemplates} from './reservation-email-templates.js';
 import {initialSettings} from './reservation-defaults.js';
@@ -14,9 +15,11 @@ export async function query(sql,params=[],mode='first'){
 export async function handleReservations(admin,restaurantId,b,run=query,send=notifyBooking){
  if(!(b.action==='reservationDashboard'?canViewReservations(admin,restaurantId):canManageReservations(admin,restaurantId)))fail(403,'Réservé au superadmin de Beef House.');
  if(b.action==='reservationDashboard'){
-  const [config,list]=await Promise.all([run('SELECT value FROM settings WHERE id=1'),run(dashboardBookings,[],'all')]);
+  if(b.date!==undefined&&b.date!==''&&!validDate(b.date))fail(400,'Date de visite invalide.');
+  const [config,list]=await Promise.all([run('SELECT value FROM settings WHERE id=1'),run(b.date?dashboardBookingsForDay:dashboardBookings,b.date?[b.date]:[],'all')]);
   return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results.map(booking=>({...booking,...(canManageReservations(admin,restaurantId)?{cancellationUrl:cancellationLink(booking)}:{})})),emailTemplateDefaults:defaultEmailTemplates,mailReady:mailReady()};
  }
+ if(b.action==='createManualReservation')return createManualReservation(b,run,send);
  if(b.action==='saveReservationSettings'){
   const s=b.settings;
    if(!s||typeof s.enabled!=='boolean'||!Number.isInteger(s.maxGuests)||s.maxGuests<1||s.maxGuests>100||!Number.isInteger(s.capacity)||s.capacity<s.maxGuests||s.capacity>1000||!Number.isInteger(s.daysAhead)||s.daysAhead<1||s.daysAhead>365||!Number.isInteger(s.leadHours)||s.leadHours<0||s.leadHours>168||!Array.isArray(s.slotsByDay)||s.slotsByDay.length!==7||s.slotsByDay.some((d)=>!Array.isArray(d)||d.length>48||new Set(d).size!==d.length||d.some((t)=>typeof t!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))))fail(400,'Vérifiez les limites et les horaires (HH:MM séparés par des virgules).');
