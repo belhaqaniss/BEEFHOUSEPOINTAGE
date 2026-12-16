@@ -1,3 +1,4 @@
+import ReservationSeats from './ReservationSeats';
 import {useRef,useState} from 'react';
 import Icon from './Icon';
 type Created={date:string;notification:string;replayed?:boolean};
@@ -14,7 +15,7 @@ export default function ManualReservationForm({date,save,onCreated,onClose}:{dat
    <label>Nom du client<input autoFocus autoComplete="name" required minLength={2} maxLength={100} value={values.name} onChange={e=>change('name',e.target.value)}/></label>
    <label>Téléphone<input type="tel" autoComplete="tel" required minLength={6} maxLength={25} value={values.phone} onChange={e=>change('phone',e.target.value)}/></label>
    <label>Date de visite<input type="date" required value={values.date} onChange={e=>change('date',e.target.value)}/></label>
-   <label>Heure d’arrivée<input type="time" required value={values.time} onChange={e=>change('time',e.target.value)}/></label>
+   <div style={{gridColumn:'1 / -1'}}><ReservationSeats date={values.date} request={save} onTime={time=>change('time',time)}/></div><label>Heure d’arrivée<input type="time" required value={values.time} onChange={e=>change('time',e.target.value)}/></label>
    <label>Nombre de personnes<input type="number" required min={1} max={100} step={1} value={values.guests} onChange={e=>change('guests',Number(e.target.value))}/></label>
    <label>E-mail (facultatif)<input type="email" autoComplete="email" maxLength={254} value={values.email} onChange={e=>change('email',e.target.value)}/></label>
   </div><label>Remarque (facultatif)<textarea rows={3} maxLength={1000} value={values.note} onChange={e=>change('note',e.target.value)}/></label>

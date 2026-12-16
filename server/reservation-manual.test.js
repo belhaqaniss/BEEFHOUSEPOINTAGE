@@ -9,6 +9,7 @@ const admin={role:'superadmin',restaurantId:1},date='2027-01-15';
 function fixture(extra={}){
  const db=new DatabaseSync(':memory:');
  db.exec(`CREATE TABLE settings(id INTEGER PRIMARY KEY,value TEXT);CREATE TABLE bookings(id TEXT PRIMARY KEY,date TEXT,time TEXT,guests INTEGER,name TEXT,email TEXT,phone TEXT,note TEXT,status TEXT,created_at TEXT,ip_hash TEXT,notification TEXT,table_key TEXT,duration_minutes INTEGER,event_name TEXT);`);
+ db.exec("ALTER TABLE bookings ADD COLUMN table_numbers TEXT NOT NULL DEFAULT ''");
  const settings={...initialSettings,capacity:4,tables:[],events:[],durationMinutes:120,...extra};
  db.prepare('INSERT INTO settings VALUES(1,?)').run(JSON.stringify(settings));
  const run=async(sql,params=[],mode='first')=>{const stmt=db.prepare(sql);return mode==='first'?{row:stmt.get(...params)||null}:mode==='all'?{results:stmt.all(...params)}:{meta:{changes:stmt.run(...params).changes}}};
@@ -69,7 +70,7 @@ test('day dashboard filters in SQL beyond the latest thousand and sorts chronolo
  const {db,run,b}=fixture({capacity:100});try{
   await handleReservations(admin,1,b,run,noMail);
   await handleReservations(admin,1,{...b,time:'12:00',requestId:randomUUID()},run,noMail);
-  const copy=db.prepare("INSERT INTO bookings SELECT ?, '2027-12-01',time,guests,name,email,phone,note,status,created_at,ip_hash,notification,table_key,duration_minutes,event_name FROM bookings LIMIT 1");
+  const copy=db.prepare("INSERT INTO bookings SELECT ?, '2027-12-01',time,guests,name,email,phone,note,status,created_at,ip_hash,notification,table_key,duration_minutes,event_name,table_numbers FROM bookings LIMIT 1");
   for(let i=0;i<1001;i++)copy.run('later-'+i);
   const all=await handleReservations(admin,1,{action:'reservationDashboard'},run);assert.equal(all.bookings.length,1000);assert.ok(all.bookings.every(b=>b.date==='2027-12-01'));
   const day=await handleReservations(admin,1,{action:'reservationDashboard',date},run);assert.deepEqual(day.bookings.map(b=>b.time),['12:00','19:15']);

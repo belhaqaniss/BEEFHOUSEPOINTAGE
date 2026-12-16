@@ -1,3 +1,4 @@
+import {reservationSeating} from './reservation-seating.js';
 import {cancellationLink} from './reservation-cancel-token.js';
 import {validateInventorySettings,validDate} from './reservation-inventory.js';
 import {dashboardBookings,dashboardBookingsForDay} from './reservation-queries.js';
@@ -19,6 +20,7 @@ export async function handleReservations(admin,restaurantId,b,run=query,send=not
   const [config,list]=await Promise.all([run('SELECT value FROM settings WHERE id=1'),run(b.date?dashboardBookingsForDay:dashboardBookings,b.date?[b.date]:[],'all')]);
   return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results.map(booking=>({...booking,...(canManageReservations(admin,restaurantId)?{cancellationUrl:cancellationLink(booking)}:{})})),emailTemplateDefaults:defaultEmailTemplates,mailReady:mailReady()};
  }
+ if(['setReservationTables','reservationSeating'].includes(b.action))return reservationSeating(b,run);
  if(b.action==='createManualReservation')return createManualReservation(b,run,send);
  if(b.action==='saveReservationSettings'){
   const s=b.settings;
