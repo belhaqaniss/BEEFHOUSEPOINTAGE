@@ -5,7 +5,7 @@ export const saveTableNumbers="UPDATE bookings SET table_numbers=? WHERE id=?";
 export async function reservationSeating(b,run){
  if(b.action==='setReservationTables'){
   if(typeof b.id!=='string'||!b.id||b.id.length>200||typeof b.tableNumbers!=='string'||b.tableNumbers.length>120||!/^[-\p{L}\p{N}\s,./]*$/u.test(b.tableNumbers))fail(400,'Vérifiez les numéros de table (120 caractères maximum).');
-  const result=await run(saveTableNumbers,[b.tableNumbers.trim(),b.id],'run');if(!result.meta?.changes)fail(404,'Réservation introuvable.');return {success:true};
+  const result=await run(saveTableNumbers,[b.tableNumbers.split(/[,/]+/).map(value=>value.trim()).filter(Boolean).map(value=>/^\d+$/.test(value)?String(Number(value)):value).filter((value,index,all)=>all.indexOf(value)===index).join(', '),b.id],'run');if(!result.meta?.changes)fail(404,'Réservation introuvable.');return {success:true};
  }
  if(!validDate(b.date))fail(400,'Date de visite invalide.');
  const {row:config}=await run('SELECT value FROM settings WHERE id=1');if(!config)fail(409,'Enregistrez d’abord les réglages des réservations.');
