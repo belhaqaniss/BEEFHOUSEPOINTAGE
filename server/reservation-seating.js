@@ -11,11 +11,13 @@ export async function reservationSeating(b,run){
  const {row:config}=await run('SELECT value FROM settings WHERE id=1');if(!config)fail(409,'Enregistrez d’abord les réglages des réservations.');
  const settings=JSON.parse(config.value),schedule=scheduleForDate(settings,b.date);
  const {row:snapshot}=await run(inventorySnapshot,[b.date,b.date]);const bookings=JSON.parse(snapshot.bookings);
- const slots=schedule.slots.map(time=>{
-  if(!schedule.tables.length){const reserved=bookings.filter(row=>row.date===b.date&&row.time===time).reduce((sum,row)=>sum+row.guests,0);return {time,remainingSeats:Math.max(0,settings.capacity-reserved),remainingTables:null};}
+ const times=[...new Set([...schedule.slots,...bookings.filter(row=>row.date===b.date).map(row=>row.time)])].sort();
+ const slots=times.map(time=>{
+  const reservedPeople=bookings.filter(row=>row.date===b.date&&row.time===time).reduce((sum,row)=>sum+Number(row.guests),0),counts={reservedPeople,configured:schedule.slots.includes(time)};
+  if(!schedule.tables.length){const reserved=bookings.filter(row=>row.date===b.date&&row.time===time).reduce((sum,row)=>sum+row.guests,0);return {time,...counts,remainingSeats:Math.max(0,settings.capacity-reserved),remainingTables:null};}
   const occupied=[...bookings];let remainingSeats=0,remainingTables=0;
   for(let i=0;i<200;i++){const table=chooseTable(schedule,b.date,time,1,occupied);if(!table)break;remainingSeats+=table.seats;remainingTables++;occupied.push({id:'availability-'+i,date:b.date,time,guests:table.seats,tableKey:table.key,duration:schedule.durationMinutes});}
-  return {time,remainingSeats,remainingTables};
+  return {time,...counts,remainingSeats,remainingTables};
  });
- return {success:true,date:b.date,slots,mode:schedule.tables.length?'tables':'capacity',event:schedule.event?.name||null};
+ return {success:true,date:b.date,slots,mode:schedule.tables.length?'tables':'capacity',totalSeats:schedule.tables.length?schedule.tables.reduce((sum,table)=>sum+table.seats*table.count,0):settings.capacity,durationMinutes:schedule.durationMinutes,event:schedule.event?.name||null};
 }
