@@ -14,10 +14,10 @@ export async function createManualReservation(b,run,send){
   if(!config)fail(409,'Enregistrez d’abord les réglages des réservations.');
   const settings=JSON.parse(config.value),schedule=scheduleForDate(settings,b.date);
   const {row:snapshot}=await run(inventorySnapshot,[b.date,b.date]);
-  const table=schedule.tables.length?chooseTable(schedule,b.date,b.time,b.guests,JSON.parse(snapshot.bookings)):null;
-  if(schedule.tables.length&&!table)fail(409,'Aucune table adaptée n’est disponible à cet horaire.');
+  const table=schedule.tables.length&&!schedule.independentSlots?chooseTable(schedule,b.date,b.time,b.guests,JSON.parse(snapshot.bookings)):null;
+  if(schedule.tables.length&&!schedule.independentSlots&&!table)fail(409,'Aucune table adaptée n’est disponible à cet horaire.');
   const created=new Date().toISOString();
-  const result=await run(insertManualBooking,[id,b.date,b.time,b.guests,name,email,phone,note,created,table?.key??null,schedule.durationMinutes,schedule.event?.name||'',b.date,b.date,snapshot.snapshot,table?1:0,b.date,b.time,b.guests,settings.capacity,id,b.date,b.time,name,phone,config.value],'run');
+  const result=await run(insertManualBooking,[id,b.date,b.time,b.guests,name,email,phone,note,created,table?.key??null,schedule.durationMinutes,schedule.event?.name||'',b.date,b.date,snapshot.snapshot,table?1:0,b.date,b.time,b.guests,schedule.capacity,id,b.date,b.time,name,phone,config.value],'run');
   if(!result.meta?.changes)continue;
   let notification='not_requested';
   if(b.notifyEmail)notification=await send({id,date:b.date,time:b.time,guests:b.guests,name,email,phone,note},'confirmed',settings.emailTemplates).catch(()=>'failed');

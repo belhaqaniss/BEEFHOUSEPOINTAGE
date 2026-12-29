@@ -11,3 +11,7 @@ reservationSeating retourne les horaires de la date et les places des tables lib
 ## Protection des doublons
 
 Installer reservation-guards.sql sur la base de réservations, puis utiliser reservation-gateway-server.mjs dans /opt/beef-reservations/server.mjs. Les triggers refusent une seconde réservation active pour une même date si son téléphone normalisé ou son e-mail correspond. Les réservations annulées/refusées libèrent ce blocage. Les e-mails ignorent la casse et les téléphones français acceptent les variantes 06, +33 et 0033. Le gateway retourne les conflits en 409 et reservation-admin.js les traduit en messages lisibles. Ces contrôles s’appliquent aux réservations publiques et manuelles et aux réactivations, atomiquement en base. Aucune réservation existante n’est supprimée.
+
+## Créneaux indépendants
+
+Un événement peut définir independentSlots=true et capacity=150. Chaque horaire consomme alors sa propre capacité, sans tenir compte des tables ni du chevauchement avec un autre horaire. Les demandes en attente et confirmées comptent ensemble. Les insertions publiques et manuelles vérifient atomiquement la limite du créneau. Les numéros de table restent exclusifs pour le même jour et le même horaire ; les autres événements conservent le contrôle par durée. Installer les triggers de reservation-guards.sql révisés pour cette règle.
