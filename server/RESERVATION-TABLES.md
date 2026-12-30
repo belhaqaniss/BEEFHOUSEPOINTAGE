@@ -15,3 +15,9 @@ Installer reservation-guards.sql sur la base de réservations, puis utiliser res
 ## Créneaux indépendants
 
 Un événement peut définir independentSlots=true et capacity=150. Chaque horaire consomme alors sa propre capacité, sans tenir compte des tables ni du chevauchement avec un autre horaire. Les demandes en attente et confirmées comptent ensemble. Les insertions publiques et manuelles vérifient atomiquement la limite du créneau. Les numéros de table restent exclusifs pour le même jour et le même horaire ; les autres événements conservent le contrôle par durée. Installer les triggers de reservation-guards.sql révisés pour cette règle.
+
+## Modification des réservations
+
+editReservation est réservé aux admins/superadmins du restaurant. La requête porte editVersion reçu dans le carnet, protège les modifications concurrentes et conserve le statut, l’identifiant et la date de création. Elle réévalue l’inventaire et la capacité du créneau en excluant la réservation modifiée, puis enregistre les changements dans une seule requête conditionnelle. Les triggers de contact et de table restent actifs. Aucun e-mail automatique n’est envoyé. Mettre à jour la liste reservation-gateway-queries.json du gateway pour autoriser editInventorySnapshot et editBookingSql avant de déployer reservation-edit.js, reservation-admin.js et index.js.
+
+La recherche et les tris agissent sur la liste chargée pour la date sélectionnée. L’export PDF utilise exactement la liste filtrée et triée affichée, avec date, heure, nom, nombre de personnes, tables, téléphone et statut, sur plusieurs pages si nécessaire.

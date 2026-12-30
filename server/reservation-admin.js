@@ -1,3 +1,4 @@
+import {editReservation,bookingFingerprint} from './reservation-edit.js';
 import {reservationSeating} from './reservation-seating.js';
 import {cancellationLink} from './reservation-cancel-token.js';
 import {validateInventorySettings,validDate} from './reservation-inventory.js';
@@ -18,9 +19,10 @@ export async function handleReservations(admin,restaurantId,b,run=query,send=not
  if(b.action==='reservationDashboard'){
   if(b.date!==undefined&&b.date!==''&&!validDate(b.date))fail(400,'Date de visite invalide.');
   const [config,list]=await Promise.all([run('SELECT value FROM settings WHERE id=1'),run(b.date?dashboardBookingsForDay:dashboardBookings,b.date?[b.date]:[],'all')]);
-  return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results.map(booking=>({...booking,...(canManageReservations(admin,restaurantId)?{cancellationUrl:cancellationLink(booking)}:{})})),emailTemplateDefaults:defaultEmailTemplates,mailReady:mailReady()};
+  return {success:true,settings:config.row?JSON.parse(config.row.value):initialSettings,bookings:list.results.map(booking=>({...booking,editVersion:bookingFingerprint(booking),...(canManageReservations(admin,restaurantId)?{cancellationUrl:cancellationLink(booking)}:{})})),emailTemplateDefaults:defaultEmailTemplates,mailReady:mailReady()};
  }
  if(['setReservationTables','reservationSeating'].includes(b.action))return reservationSeating(b,run);
+ if(b.action==='editReservation')return editReservation(b,run);
  if(b.action==='createManualReservation')return createManualReservation(b,run,send);
  if(b.action==='saveReservationSettings'){
   const s=b.settings;
