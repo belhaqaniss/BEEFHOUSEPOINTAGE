@@ -1,5 +1,5 @@
 import {inventorySnapshot} from './reservation-queries.js';
-import {validDate,scheduleForDate,chooseTable} from './reservation-inventory.js';
+import {validDate,scheduleForDate,chooseTable,slotTablePlan} from './reservation-inventory.js';
 const fail=(status,message)=>{throw Object.assign(Error(message),{status});};
 export const saveTableNumbers="UPDATE bookings SET table_numbers=? WHERE id=?";
 export function tableBreakdown(bookings,inventory){
@@ -18,7 +18,9 @@ export async function reservationSeating(b,run){
  const {row:snapshot}=await run(inventorySnapshot,[b.date,b.date]);const bookings=JSON.parse(snapshot.bookings);
  const times=[...new Set([...schedule.slots,...bookings.filter(row=>row.date===b.date).map(row=>row.time)])].sort();
  const slots=times.map(time=>{
-  const reservedPeople=bookings.filter(row=>row.date===b.date&&row.time===time).reduce((sum,row)=>sum+Number(row.guests),0),counts={reservedPeople,tableBreakdown:tableBreakdown(bookings.filter(row=>row.date===b.date&&row.time===time),schedule.tables),configured:schedule.slots.includes(time)};
+  const limited=(schedule.tableLimitedSlots||[]).includes(time),plan=limited?slotTablePlan(schedule,b.date,time,bookings):null;
+  const reservedPeople=bookings.filter(row=>row.date===b.date&&row.time===time).reduce((sum,row)=>sum+Number(row.guests),0),counts={reservedPeople,tableLimitsEnforced:limited,tableBreakdown:tableBreakdown(bookings.filter(row=>row.date===b.date&&row.time===time),schedule.tables),configured:schedule.slots.includes(time)};
+  if(plan){counts.tableBreakdown={tables:plan.tables,largeGroups:plan.unassigned.map(b=>({guests:b.guests,count:1})),usesInventory:true};return {time,...counts,remainingSeats:plan.unassigned.length?0:plan.free.reduce((sum,t)=>sum+t.seats,0),remainingTables:plan.unassigned.length?0:plan.free.length};}
   if(!schedule.tables.length||schedule.independentSlots){const reserved=bookings.filter(row=>row.date===b.date&&row.time===time).reduce((sum,row)=>sum+row.guests,0);return {time,...counts,remainingSeats:Math.max(0,schedule.capacity-reserved),remainingTables:null};}
   const occupied=[...bookings];let remainingSeats=0,remainingTables=0;
   for(let i=0;i<200;i++){const table=chooseTable(schedule,b.date,time,1,occupied);if(!table)break;remainingSeats+=table.seats;remainingTables++;occupied.push({id:'availability-'+i,date:b.date,time,guests:table.seats,tableKey:table.key,duration:schedule.durationMinutes});}

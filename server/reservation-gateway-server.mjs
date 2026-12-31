@@ -19,5 +19,5 @@ createServer(async(req,res)=>{
  const stmt=db.prepare(sql);if(mode==='first')return send(res,200,{row:stmt.get(...params)||null});
  if(mode==='all')return send(res,200,{results:stmt.all(...params)});
  const result=stmt.run(...params);return send(res,200,{meta:{changes:Number(result.changes)}});
- }catch(error){const code=String(error.message).includes('RESERVATION_TABLE_TAKEN')?'RESERVATION_TABLE_TAKEN':String(error.message).includes('RESERVATION_DUPLICATE')?'RESERVATION_DUPLICATE':null;if(code)return send(res,409,{code,error:code});send(res,503,{error:'Database operation failed'});}
+ }catch(error){const code=String(error.message).includes('RESERVATION_TABLE_CAPACITY_FULL')?'RESERVATION_TABLE_CAPACITY_FULL':String(error.message).includes('RESERVATION_TABLE_TAKEN')?'RESERVATION_TABLE_TAKEN':String(error.message).includes('RESERVATION_DUPLICATE')?'RESERVATION_DUPLICATE':null;if(code)return send(res,409,{code,error:code});send(res,503,{error:'Database operation failed'});}
 }).listen(Number(process.env.PORT||3097),'127.0.0.1',()=>console.log('Reservation storage ready on loopback'));

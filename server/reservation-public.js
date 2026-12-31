@@ -3,7 +3,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {isIP} from 'node:net';
 import {query} from './reservation-admin.js';
 import {initialSettings,validSlot} from './reservation-rules.js';
-import {eventLimits,scheduleForDate,chooseTable,validDate} from './reservation-inventory.js';
+import {eventLimits,scheduleForDate,chooseTable,usesTableInventory,validDate} from './reservation-inventory.js';
 import {insertBooking,insertTableBooking,inventorySnapshot} from './reservation-queries.js';
 const allowedOrigins=new Set(['https://menu.beefhouse-marseille.fr','https://reservation.beefhouse-marseille.fr','https://menubeefhouse.vercel.app',...(process.env.RESERVATIONS_PUBLIC_ORIGINS||'').split(',').filter(Boolean)]);
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
@@ -12,7 +12,7 @@ export async function availability(date,guests,run=query){
  if(!validDate(date)||!Number.isInteger(guests)||guests<1||guests>100)fail(400,'Date ou nombre de personnes invalide.');
  const {row}=await run('SELECT value FROM settings WHERE id=1');const s=row?JSON.parse(row.value):initialSettings,schedule=scheduleForDate(s,date);
  const {row:snapshot}=await run(inventorySnapshot,[date,date]);const bookings=JSON.parse(snapshot.bookings);
- const slots=schedule.slots.map(time=>({time,available:validSlot(s,date,time,guests)&&(schedule.tables.length&&!schedule.independentSlots?Boolean(chooseTable(schedule,date,time,guests,bookings)):bookings.filter(b=>b.date===date&&b.time===time).reduce((n,b)=>n+b.guests,0)+guests<=schedule.capacity)}));
+ const slots=schedule.slots.map(time=>({time,available:validSlot(s,date,time,guests)&&(usesTableInventory(schedule,time)?Boolean(chooseTable(schedule,date,time,guests,bookings)):bookings.filter(b=>b.date===date&&b.time===time).reduce((n,b)=>n+b.guests,0)+guests<=schedule.capacity)}));
  return {slots,event:schedule.event};
 }
 export async function submitBooking(b,ip,run=query,send=notifyBooking){
@@ -22,7 +22,7 @@ export async function submitBooking(b,ip,run=query,send=notifyBooking){
  if(!validSlot(s,b.date,b.time,b.guests)||name.length<2||name.length>100||email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!/^\+?[\d\s().-]{6,25}$/.test(phone)||note.length>1000||b.consent!==true)fail(400,'Vérifiez les coordonnées, le créneau et le nombre de personnes.');
  const ipHash=createHash('sha256').update(ip).digest('hex'),since=new Date(Date.now()-3600000).toISOString(),id=randomUUID(),created=new Date().toISOString();
  let result;const schedule=scheduleForDate(s,b.date);
- if(schedule.tables.length&&!schedule.independentSlots){
+ if(usesTableInventory(schedule,b.time)){
   for(let attempt=0;attempt<3;attempt++){
    const {row:snapshot}=await run(inventorySnapshot,[b.date,b.date]);const table=chooseTable(schedule,b.date,b.time,b.guests,JSON.parse(snapshot.bookings));
    if(!table)fail(409,'Aucune table adaptée n’est disponible à cet horaire. Choisissez un autre créneau.');

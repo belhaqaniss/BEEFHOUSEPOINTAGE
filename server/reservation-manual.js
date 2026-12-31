@@ -1,5 +1,5 @@
 import {inventorySnapshot,insertManualBooking} from './reservation-queries.js';
-import {validDate,scheduleForDate,chooseTable} from './reservation-inventory.js';
+import {validDate,scheduleForDate,chooseTable,usesTableInventory} from './reservation-inventory.js';
 const fail=(status,message)=>{throw Object.assign(new Error(message),{status});};
 const text=value=>typeof value==='string'?value.trim():'';
 export async function createManualReservation(b,run,send){
@@ -14,8 +14,8 @@ export async function createManualReservation(b,run,send){
   if(!config)fail(409,'Enregistrez d’abord les réglages des réservations.');
   const settings=JSON.parse(config.value),schedule=scheduleForDate(settings,b.date);
   const {row:snapshot}=await run(inventorySnapshot,[b.date,b.date]);
-  const table=schedule.tables.length&&!schedule.independentSlots?chooseTable(schedule,b.date,b.time,b.guests,JSON.parse(snapshot.bookings)):null;
-  if(schedule.tables.length&&!schedule.independentSlots&&!table)fail(409,'Aucune table adaptée n’est disponible à cet horaire.');
+  const table=usesTableInventory(schedule,b.time)?chooseTable(schedule,b.date,b.time,b.guests,JSON.parse(snapshot.bookings)):null;
+  if(usesTableInventory(schedule,b.time)&&!table)fail(409,'Aucune table adaptée n’est disponible à cet horaire.');
   const created=new Date().toISOString();
   const result=await run(insertManualBooking,[id,b.date,b.time,b.guests,name,email,phone,note,created,table?.key??null,schedule.durationMinutes,schedule.event?.name||'',b.date,b.date,snapshot.snapshot,table?1:0,b.date,b.time,b.guests,schedule.capacity,id,b.date,b.time,name,phone,config.value],'run');
   if(!result.meta?.changes)continue;
