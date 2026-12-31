@@ -25,3 +25,7 @@ La recherche et les tris agissent sur la liste chargée pour la date sélectionn
 ## Plafonds de tables par créneau
 
 Les événements en capacité indépendante peuvent définir tableLimitedSlots (liste d’horaires). Pour ces horaires seulement, les tailles et quantités de tables de l’événement sont des plafonds. Une allocation déterministe place d’abord les grands groupes, puis les petits sur la plus petite table libre adaptée ; les tables de plus grande taille peuvent recevoir de plus petits groupes. Les autres créneaux conservent leur capacité en personnes. Le site public, les saisies manuelles et les modifications utilisent ce même calcul. Le SQL reservation-slot-table-limits.sql ajoute les contrôles atomiques avant insertion, changement de créneau, modification du nombre de personnes et activation d’une réservation. Installer ces triggers et le gateway révisé pour le message RESERVATION_TABLE_CAPACITY_FULL. Les réservations existantes sont conservées.
+
+### Catégories strictes
+
+Les créneaux plafonnés ne reportent plus les petits groupes vers une taille plus grande : 1-2 personnes utilisent la catégorie 2, 3-4 la catégorie 4, 5-6 la catégorie 6 selon les tailles configurées. Le plafond de chaque catégorie et la capacité globale sont contrôlés en base. Les réservations antérieures au-delà du plafond sont conservées et signalées ; les nouvelles sont refusées. Une modification sans changement de date, horaire, taille de groupe ou statut actif conserve la réservation existante.

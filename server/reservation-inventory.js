@@ -29,12 +29,12 @@ export const usesTableInventory=(schedule,time)=>schedule.tables.length>0&&(!sch
 export function slotTablePlan(schedule,date,time,bookings){
  const free=schedule.tables.flatMap(table=>Array.from({length:table.count},(_,i)=>({key:table.seats+'-'+(i+1),seats:table.seats}))).sort((a,b)=>a.seats-b.seats||a.key.localeCompare(b.key));
  const counts=new Map(schedule.tables.map(table=>[table.seats,0])),unassigned=[];
- for(const booking of bookings.filter(b=>b.date===date&&b.time===time).sort((a,b)=>b.guests-a.guests||a.id.localeCompare(b.id))){const index=free.findIndex(table=>table.seats>=booking.guests);if(index<0){unassigned.push(booking);continue;}const [table]=free.splice(index,1);counts.set(table.seats,counts.get(table.seats)+1);}
+ for(const booking of bookings.filter(b=>b.date===date&&b.time===time).sort((a,b)=>b.guests-a.guests||a.id.localeCompare(b.id))){const size=schedule.tables.map(t=>t.seats).sort((a,b)=>a-b).find(seats=>seats>=booking.guests);const index=free.findIndex(table=>table.seats===size);if(index<0){unassigned.push(booking);continue;}const [table]=free.splice(index,1);counts.set(table.seats,counts.get(table.seats)+1);}
  return {free,tables:[...counts].sort((a,b)=>a[0]-b[0]).map(([seats,count])=>({seats,count})),unassigned};
 }
 const start=(date,time)=>Date.parse(date+'T'+time+':00Z')/60000;
 export function chooseTable(schedule,date,time,guests,bookings){
- if(schedule.independentSlots&&(schedule.tableLimitedSlots||[]).includes(time)){const plan=slotTablePlan(schedule,date,time,bookings);return plan.unassigned.length?null:plan.free.find(table=>table.seats>=guests)||null;}
+ if(schedule.independentSlots&&(schedule.tableLimitedSlots||[]).includes(time)){const plan=slotTablePlan(schedule,date,time,bookings);const size=schedule.tables.map(t=>t.seats).sort((a,b)=>a-b).find(seats=>seats>=guests);const reserved=bookings.filter(b=>b.date===date&&b.time===time).reduce((sum,b)=>sum+b.guests,0);return reserved+guests>schedule.capacity?null:plan.free.find(table=>table.seats===size)||null;}
  const tables=schedule.tables.flatMap(t=>Array.from({length:t.count},(_,i)=>({key:t.seats+'-'+(i+1),seats:t.seats}))).sort((a,b)=>a.seats-b.seats||a.key.localeCompare(b.key));
  const candidateStart=start(date,time),candidateEnd=candidateStart+schedule.durationMinutes;
  bookings=bookings.filter(b=>start(b.date,b.time)<candidateEnd&&start(b.date,b.time)+(b.duration||120)>candidateStart).map(b=>({...b,tableKey:tables.some(t=>t.key===b.tableKey)?b.tableKey:null}));
