@@ -12,3 +12,5 @@
 .reservation-seats{padding:18px;border:1px solid #dedbd4;border-radius:12px;background:#fff;margin:18px 0}.reservations-manager .reservation-seats h3{margin:0 0 12px}.reservation-seats small{display:block;margin-top:12px}.reservation-seats button{margin:4px 8px 4px 0}.reservation-table-editor{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}.reservation-table-editor label{flex:1;min-width:180px}.reservation-table-editor button{margin-bottom:12px}
 
 .reservation-table-breakdown{padding:14px 0;margin:12px 0;border-top:1px solid #dedbd4;border-bottom:1px solid #dedbd4}.reservation-table-breakdown h4{margin:0 0 10px}.reservation-table-breakdown ul{display:flex;flex-wrap:wrap;gap:10px 24px;list-style:none;padding:0;margin:0}.reservation-table-breakdown li{padding:8px 12px;border:1px solid #dedbd4;border-radius:6px;background:#F8F7F4}
+
+.reservation-table-breakdown li.over-limit{border-color:#d62323;background:#fff0ee;color:#8f1414}
