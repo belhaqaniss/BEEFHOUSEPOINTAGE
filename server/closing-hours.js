@@ -1,5 +1,6 @@
 const parisParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 export const CLOSING_POLICY_START='2026-11-01';
+export const CLOSING_POLICY_END='2026-12-31';
 export const KITCHEN_CLOSING_POLICY_START='2026-11-01';
 const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const exceptionalEmployees=[{id:433,name:'walid belhaniche'},{id:441,name:'houssem soumar'}];
@@ -12,6 +13,7 @@ export function closingLimit(workDate,employee={}){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(workDate))throw Error('Date de service invalide');
   const day=new Date(`${workDate}T12:00:00Z`);
   if(!Number.isFinite(day.getTime())||day.toISOString().slice(0,10)!==workDate)throw Error('Date de service invalide');
+  if(workDate>=CLOSING_POLICY_END)return Infinity;
   const weekday=day.getUTCDay(),saturday=weekday===6,halfHour=weekday===5||weekday===0;
   const kitchenLate=workDate>=KITCHEN_CLOSING_POLICY_START&&normalize(employee.role).includes('cuisine')&&(weekday===2||weekday===3);
   const exceptional=isExceptional(workDate,employee);

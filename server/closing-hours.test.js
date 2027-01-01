@@ -11,8 +11,9 @@ test('October unchanged, November weekdays midnight and Saturdays 01:00',()=>{
   assert.equal(duration('2026-11-08T20:00:00+01:00','2026-11-08T23:30:00+01:00','2026-11-08'),210*60000);
 });
 test('real daylight saving offsets at 01:00 and no negative or open durations',()=>{
-  assert.equal(new Date(closingLimit('2027-03-27')).toISOString(),'2027-03-28T00:00:00.000Z');
-  assert.equal(new Date(closingLimit('2027-07-03')).toISOString(),'2027-07-03T23:00:00.000Z');
+  assert.equal(closingLimit('2027-03-27'),Infinity);
+  assert.equal(duration('2027-03-27T23:00:00+01:00','2027-03-28T04:00:00+02:00','2027-03-27'),240*60000);
+  assert.equal(closingLimit('2027-07-03'),Infinity);
   assert.equal(duration('2026-11-02T00:45:00+01:00','2026-11-02T01:00:00+01:00','2026-11-01'),0);
   assert.equal(duration('2026-11-01T12:00:00Z','2026-11-01T11:00:00Z','2026-11-01'),0);
 });
@@ -71,3 +72,6 @@ test('monthly, range, day and displayed departure share the employee exception',
   assert.equal(buildEmployeeRangeReport(events,'2026-12-01','2026-12-02',employee).totalMinutes,330);
   assert.equal(JSON.stringify(events),original);
 });
+
+test('closing limits end on the December 31 service for both kitchen and dining room',()=>{for(const employee of [{role:'Salle'},{role:'Cuisine',id:433},{role:'Cuisine',id:441}]){assert.equal(closingLimit('2026-12-31',employee),Infinity);assert.equal(duration('2026-12-31T20:00:00+01:00','2027-01-01T03:30:00+01:00','2026-12-31',employee),450*60000);assert.equal(countedDeparture('2027-01-01T03:30:00+01:00','2026-12-31',employee),'2027-01-01T02:30:00.000Z');assert.equal(duration('2027-01-02T20:00:00+01:00','2027-01-03T04:00:00+01:00','2027-01-02',employee),480*60000);}assert.equal(duration('2026-12-30T20:00:00+01:00','2026-12-31T03:30:00+01:00','2026-12-30',{role:'Salle'}),240*60000);assert.equal(duration('2026-12-30T20:00:00+01:00','2026-12-31T03:30:00+01:00','2026-12-30',{role:'Cuisine'}),300*60000);});
+test('December month and range totals combine historical limits with the uncapped New Year service',()=>{const events=[{id:1,type:'Arrivée',timestamp:'2026-12-30T20:00:00+01:00',workDate:'2026-12-30'},{id:2,type:'Départ',timestamp:'2026-12-31T03:30:00+01:00',workDate:'2026-12-30'},{id:3,type:'Arrivée',timestamp:'2026-12-31T20:00:00+01:00',workDate:'2026-12-31'},{id:4,type:'Départ',timestamp:'2027-01-01T03:30:00+01:00',workDate:'2026-12-31'}];const before=JSON.stringify(events),report=buildEmployeeMonthReport(events,'2026-12','2027-01-01',{role:'Salle'});assert.equal(report.days[29].minutes,240);assert.equal(report.days[30].minutes,450);assert.equal(report.totalMinutes,690);assert.equal(buildEmployeeRangeReport(events,'2026-12-01','2026-12-31',{role:'Salle'}).totalMinutes,690);assert.equal(report.days[30].shifts[0].end,events[3].timestamp);assert.equal(JSON.stringify(events),before);});
